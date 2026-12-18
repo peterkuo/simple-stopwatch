@@ -129,8 +129,7 @@ test('opening and worker replacement keep the installed release until a manual r
 test('only a click checks for updates and work in progress prevents a reload', async () => {
   for (const busy of [false,true]) {
     let checks = 0, reloads = 0;
-    const elements = {update:{}, updateStatus:{dataset:{}}, language:{addEventListener(){}},
-      trash:{disabled:!busy}, undo:{disabled:true}};
+    const elements = {update:{}, updateStatus:{dataset:{}}};
     const document = {documentElement:{lang:'en'}, visibilityState:'visible',
       getElementById:id => elements[id], querySelector:() => ({open:true})};
     const active = {postMessage(message,[port]) {
@@ -139,7 +138,7 @@ test('only a click checks for updates and work in progress prevents a reload', a
       port.postMessage(10);
     }};
     const navigator = {serviceWorker:{register:async () => ({}), ready:Promise.resolve({active})}};
-    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009', count:busy ? 1 : 0,
+    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009', watch: {elapsed:0, since:busy ? 123 : null},
       matchLanguage:() => null, URLSearchParams, MessageChannel, setTimeout, clearTimeout,
       location:{protocol:'https:', search:'', reload:() => reloads++}});
     assert.equal(checks,0);
@@ -147,5 +146,45 @@ test('only a click checks for updates and work in progress prevents a reload', a
     assert.equal(checks,1);
     assert.equal(reloads,busy ? 0 : 1);
     assert.equal(elements.updateStatus.textContent,messages.en.updated);
+  }
+});
+
+const { restore, elapsedAt, transition, formatTime, LIMIT } = createRequire(import.meta.url)('../app.js');
+const empty = { elapsed: 0, since: null };
+
+test('the readout always has two minute digits and two second digits', () => {
+  for (let seconds=0; seconds<=5999; seconds++) {
+    const text = formatTime(seconds * 1000 + 999);
+    assert.match(text, /^\d\d:[0-5]\d$/);
+    const [m,s] = text.split(':').map(Number);
+    assert.equal(m*60+s, seconds);
+  }
+});
+
+test('reset is locked while running, and pause retains fractional seconds', () => {
+  const running = transition(empty, 'toggle', 1000);
+  assert.equal(transition(running, 'reset', 1500), running);
+  const paused = transition(running, 'toggle', 60999);
+  assert.equal(formatTime(elapsedAt(paused, 90000)), '00:59');
+  const resumed = transition(paused, 'toggle', 90000);
+  assert.equal(formatTime(elapsedAt(resumed, 90001)), '01:00');
+  assert.deepEqual(transition(paused, 'reset', 90002), empty);
+});
+
+test('restored timestamps survive missed callbacks and saturate at 99:59', () => {
+  const running = transition(empty, 'toggle', 200);
+  const reloaded = restore(JSON.stringify(running));
+  assert.equal(elapsedAt(reloaded, 100), 0);
+  assert.equal(formatTime(elapsedAt(reloaded, 3600200)), '60:00');
+  const end = transition(reloaded, undefined, 10000000);
+  assert.deepEqual(end, {elapsed:LIMIT, since:null});
+  assert.equal(formatTime(end.elapsed), '99:59');
+  assert.deepEqual(transition(end, 'toggle', 10000001), end);
+  assert.deepEqual(transition(end, 'reset', 10000002), empty);
+});
+
+test('invalid or missing storage falls back to an idle stopwatch', () => {
+  for (const value of [null, 'bad', '{}', '{"elapsed":-1,"since":null}', '{"elapsed":100,"since":"bad"}']) {
+    assert.deepEqual(restore(value), empty);
   }
 });

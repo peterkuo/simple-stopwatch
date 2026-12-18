@@ -1,13 +1,35 @@
 # webSimpleStopwatch 接手紀錄
 
-## 共用測試清單
+## 目前狀態
 
-依 webapp-kit 的 publishing.md 把 webSimpleStopwatch 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
+2026-12-19，獨立本機 main、v001，尚未發布。依 webapp-kit 建立，沒有修改 webTimer。共用規則無新增偏好，本專案使用建立時的 docs/WEBAPP-RULES.md 快照。
 
-## 專案狀態
+- 使用者要黑底大字、固定 MM:SS、只有歸零與開始／暫停兩個操作，重視長者易讀、穩定和實物手感。問號整合語言、說明、下載及手動更新。
+- 本版設計採左歸零、右開始／暫停。計時中鎖住歸零以防誤觸，暫停保留毫秒。到 99:59 停住，避免超過兩位分鐘或循環歸零。這是實作選擇，待使用者試用回饋。
+- index.html 和 style.css 處理全螢幕、安全區、圓鍵與說明。app.js 以固定位置的自繪 SVG 筆畫呈現數字，讀屏文字同步。60 秒刻度不接受操作。locales.js 含英文與其餘 17 語系。
+- app.js 以 Date.now() 差值計時，背景回來補算，調整系統時間可能影響讀數。支援時請求螢幕常亮。localStorage 的 webSimpleStopwatch.time.v1 保存已計毫秒和起始時間，單檔另加檔案路徑，語言用 webSimpleStopwatch.language。儲存被禁用時僅當頁有效。
+- version.js 為顯示版號。sw.js 快取依註冊範圍隔離。site.js 僅在按下手動更新時查版，正在計時或保留讀數時不自動重載。換連接埠可避開開發時的同版快取。download.js 提供快捷鍵，offline.html 由工具產生並隨來源提交。授權與圖示見 [RIGHTS.md](RIGHTS.md)。
 
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。首次需驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 預設不自動更新，在問號說明中按「檢查更新並安裝」才更新。替換計數器時，依產品重寫 site.js 的 canApplyUpdate() 和對應測試，保護進度。保留手動更新、離線 HTML 不自行更新的各語系說明及獨立測試。
+## 指令與測試清單
+
+在本專案根目錄執行，詳見 [README](../README.md)。
+
+```sh
+node tools/offline.mjs
+node --test tools/verify.mjs
+node tools/preview.mjs 4196
+```
+
+已登記共用 webApps.html 的「極簡碼表」，核對 Local 的 webSimpleStopwatch/ 子路徑與 v001，GitHub Pages 未設定。共用服務啟動後從 webapp-kit 執行 `node tools/catalog.mjs --refresh`。區網 HTTP 僅用於預覽，離線快取與手動更新請用 localhost 或 HTTPS 驗收。
+
+## 驗收
+
+- Node.js 24.20.0 測試 12 項通過。含全部 6,000 個整秒顯示、秒分進位、暫停續計、歸零保護、上限、資料損壞、語言、下載、快取及更新。
+- Windows Edge 無頭瀏覽器模擬觸控。320×568、360×800、390×844、768×1024、800×1280、412×600、1440×900 及各自轉向，分別套用一般與模擬安全區，共 28 組。18 語系逐一切換，無水平溢出或按鍵移位。測過手動選語、重載、自動、網址覆寫、阿拉伯文方向、開始、暫停、歸零與上限。已檢視手機、平板及桌面截圖。
+- Ctrl+S、模擬 Meta+S 和問號下載皆與建置成品逐位元組相同。將單一檔案另存到空目錄，用全新離線環境從 file:// 開啟，計時、暫停、語言、重載和歸零通過，復線後無外部請求。
+- 本機測試站模擬新版本，已驗證離線重開、復線仍維持原版、手動檢查最新、計時中更新延後至重開、重開保留讀數、下載失敗保留原版、重試成功。這些測試未變更產品版號或遠端。
+- 未做實機驗收。Edge 的 standalone 媒體模擬未生效，不能當作加入主畫面實測。iPhone、iPad Safari 與 Android 手機、平板 Chrome 待測瀏覽器和主畫面直橫向、頂端清晰度、工具列、安全區、觸控、鎖屏恢復、螢幕常亮、離線冷啟動及升級。另待 macOS 實體鍵盤、母語者校對。
+
+## 發布前
+
+未設定 origin。待使用者明確指示發布時確認 GitHub 擁有者、名稱、可見性、Pages 來源與正式網址，核對英文 About、README、權利、SEO、19 個入口、GoatCounter 和 Google 驗證資料。尚未啟用統計、驗證或提交索引。使用 `node tools/publish.mjs`，比對本機與遠端 main，等 Pages 部署後確認網站與離線檔。

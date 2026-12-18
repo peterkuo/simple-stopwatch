@@ -4,61 +4,258 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="webSimpleStopwatch — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="webSimpleStopwatch — a two-button, large-digit offline stopwatch for phones, tablets and desktops.">
   <title>webSimpleStopwatch</title>
   <meta name="robots" content="noindex">
   <style>
-:root { font: 100%/1.5 system-ui,sans-serif; background:#f5f3ec; color:#2c382f }
-* { box-sizing:border-box }
-body { margin:0; padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
-button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
-p { margin-top:.25rem }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-footer a,summary { color:#345747; cursor:pointer }
-pre { white-space:pre-wrap; overflow-wrap:anywhere }
-
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { overflow-wrap:anywhere }
+* { box-sizing: border-box; }
+:root {
+  color-scheme: dark;
+  font: 100%/1.5 system-ui, sans-serif;
+  color: #f8f9f7;
+  background: #000;
+  --mint: #68e8ad;
+}
+body, h2, h3 { margin: 0; }
+button, select, a { font: inherit; touch-action: manipulation; cursor: pointer; }
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button:disabled { opacity: 1; cursor: default; }
+:focus-visible { outline: 3px solid white; outline-offset: 5px; }
+main {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 240px;
+  padding: calc(env(safe-area-inset-top, 0px) + clamp(14px, 2.5vh, 36px))
+    env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+header, .badge, .controls, #scale, form, label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header { padding-inline: clamp(20px, 4vw, 60px); }
+.badge { color: #a3a6a9; gap: 9px; }
+.badge svg { width: clamp(23px, 3.2vmin, 30px); color: var(--mint); }
+small { font-size: clamp(.88rem, 1.8vmin, 1.08rem); font-weight: 500; }
+#help, #close {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-inline-end: -8px;
+  font: 600 21px/1 Arial, sans-serif;
+}
+#help span {
+  color: #c3c6c8;
+  border: 2px solid #888c90;
+  border-radius: 50%;
+  width: 1.52em;
+  line-height: 1.34;
+}
+#help:active span, #close:active { color: var(--mint); }
+.face {
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+}
+.display {
+  width: min(90cqw, 108cqh);
+  margin-block-end: min(17cqw, 11cqh);
+}
+#digits { display: block; width: 100%; }
+#value {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#scale {
+  margin-top: min(5.4cqw, 5cqh);
+  height: clamp(11px, 3.6cqmin, 22px);
+  align-items: flex-end;
+}
+#scale i {
+  height: 50%;
+  width: clamp(1.5px, .32cqmin, 3px);
+  border-radius: 3px;
+  background: #505458;
+}
+#scale i:nth-child(5n+1) { height: 100%; background: #818587; }
+#scale i.lit { background: var(--mint); }
+#scale i.current { background: var(--mint); height: 115%; }
+.controls {
+  --size: min(38cqw, 31cqh);
+  width: min(88cqw, 89cqh);
+  margin-bottom: min(11cqw, 6cqh);
+}
+.controls button {
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(.052 * var(--size));
+  font-size: max(1rem, calc(.172 * var(--size)));
+  font-weight: 650;
+  line-height: 1.2;
+  color: #072718;
+  background: linear-gradient(#86f2c0, #55dfa0);
+  box-shadow: inset 0 2px 2px #ffffff70, inset 0 -3px 2px #0003;
+  appearance: none;
+}
+.controls button::before {
+  content: "";
+  position: absolute;
+  inset: calc(-.045 * var(--size));
+  border-radius: 50%;
+  border: max(2px, .012 * var(--size)) solid #32654d;
+}
+.controls svg { width: 24%; height: 24%; }
+.controls span {
+  display: grid;
+  place-items: center;
+  height: calc(.21 * var(--size));
+  white-space: nowrap;
+}
+#reset {
+  background: linear-gradient(#434649, #303236);
+  box-shadow: inset 0 2px 2px #ffffff28, inset 0 -3px 2px #0005;
+  color: white;
+}
+#reset::before { border-color: #45474b; }
+#reset:disabled { color: #b6b9bc; background: linear-gradient(#323437, #242528); }
+#reset:disabled::before { border-color: #343639; }
+#toggle.running { background: linear-gradient(#ffcf85, #ffb453); color: #342000; }
+#toggle.running::before { border-color: #79542b; }
+#toggle:disabled { background: #28292b; color: #b6b9bc; }
+#toggle:disabled::before { border-color: #343639; }
+#toggle:not(.running) .pause, #toggle.running .play { display: none; }
+.controls button:enabled:active {
+  filter: brightness(.86);
+  box-shadow: inset 0 4px 10px #0004;
+}
+.controls button:focus-visible { outline-offset: calc(.07 * var(--size)); }
+@container (aspect-ratio < .68) {
+  .display { margin-bottom: min(32cqw, 16cqh); }
+  .controls { margin-bottom: 2cqh; }
+}
+@container (aspect-ratio > 1.45) {
+  .display { width: 129cqh; margin-bottom: 8cqh; }
+  #scale { margin-top: 4cqh; }
+  .controls { --size: 35cqh; width: 108cqh; margin-bottom: 3cqh; }
+}
+@media (max-height: 500px) {
+  main { padding-top: calc(env(safe-area-inset-top, 0px) + 10px); }
+  header { height: 38px; }
+  #help { font-size: 18px; }
+}
+dialog {
+  width: min(92vw, 32rem);
+  max-width: 95vw;
+  max-height: 85vh;
+  max-height: calc(90dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: 0 1.4rem 1.2rem;
+  background: #1b1d1f;
+  border: 1px solid #46494c;
+  border-radius: 24px;
+  overflow-wrap: anywhere;
+  font-size: 1.06rem;
+  overscroll-behavior: contain;
+}
+dialog::backdrop { background: #000b; }
+form { position: sticky; top: 0; background: #1b1d1f; padding-block: .7rem; }
+#close { font-size: 32px; flex-shrink: 0; }
+label { flex-wrap: wrap; gap: .5rem; }
+select, #update, #offline {
+  background: #313436;
+  border-radius: 12px;
+  padding: .7rem;
+  max-width: 100%;
+  border: 1px solid #555;
+}
+#update, #offline { width: 100%; text-align: center; }
+#offline { display: block; margin-top: 1rem; }
+a, #updateStatus { color: var(--mint); }
+p { margin: .8em 0 1.2em; }
+h3 + p { margin-top: .25em; }
+footer { border-top: 1px solid #46494c; color: #c3c6c8; font-size: 1rem; }
+pre { white-space: pre-wrap; font-size: .9rem; }
 </style>
 </head>
 <body>
-  <main>
+  <main dir="ltr">
     <header>
-      <strong dir="ltr">webSimpleStopwatch</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+      <div class="badge">
+        <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+          <circle cx="16" cy="18" r="11.5"/>
+          <path d="M13 2h6M16 2v4M25 9l2-2M16 18l4-6"/>
+        </svg>
+        <small id="version"></small>
+      </div>
+      <button id="help" aria-label="Help" aria-haspopup="dialog"><span>?</span></button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+    <div class="face">
+      <div class="display" role="timer" aria-live="off">
+        <span id="value">00:00</span>
+        <svg id="digits" viewBox="0 0 350 114" aria-hidden="true" fill="none">
+          <g stroke="currentColor" stroke-width="16" stroke-linejoin="round" stroke-linecap="round">
+            <path transform="translate(9 9)"/>
+            <path transform="translate(92 9)"/>
+            <path transform="translate(202 9)"/>
+            <path transform="translate(285 9)"/>
+          </g>
+          <g fill="currentColor">
+            <circle cx="175" cy="34" r="9"/>
+            <circle cx="175" cy="80" r="9"/>
+          </g>
+        </svg>
+        <div id="scale" aria-hidden="true"></div>
+      </div>
+      <div class="controls">
+        <button id="reset" disabled>
+          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 6v11h11M6.6 16a14 14 0 1 1 .8 10"/>
+          </svg>
+          <span data-text="reset" dir="auto">Reset</span>
+        </button>
+        <button id="toggle">
+          <svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true">
+            <path class="play" d="M10 7Q10 2 15 5L35 17Q40 20 35 23L15 35Q10 38 10 33Z"/>
+            <path class="pause" d="M8 7Q8 5 10 5H15Q17 5 17 7V33Q17 35 15 35H10Q8 35 8 33ZM23 7Q23 5 25 5H30Q32 5 32 7V33Q32 35 30 35H25Q23 35 23 33Z"/>
+          </svg>
+          <span id="action" dir="auto">Start</span>
+        </button>
+      </div>
+    </div>
   </main>
   <dialog aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <label><span data-text="language">Language</span>
+      <select id="language" aria-label="Language"></select>
+    </label>
+    <p data-text="usage"></p>
+    <p data-text="clock"></p>
     <p data-text="fixedVersion"></p>
     <footer>
       <p data-text="author"></p>
@@ -104,7 +301,11 @@ const messages = {
     "updates": "The website and Home Screen app update only when you choose. Download the offline HTML first to keep this version.",
     "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
     "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
-    "clear": "Clear",
+    "start": "Start",
+    "pause": "Pause",
+    "reset": "Reset",
+    "usage": "Minutes and seconds. Pause before resetting. Press Start to resume. The stopwatch stops at 99:59.",
+    "clock": "After screen lock or switching apps, the display catches up using the device clock. Changing that clock affects the result.",
     "checkUpdate": "Check for updates and install",
     "checking": "Checking…",
     "latest": "Already up to date.",
@@ -123,7 +324,11 @@ const messages = {
     "updates": "網站和主畫面版都由你手動更新。想保留這一版，請在更新前下載離線 HTML。",
     "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
     "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
-    "clear": "清除",
+    "start": "開始",
+    "pause": "暫停",
+    "reset": "歸零",
+    "usage": "左邊是分鐘，右邊是秒。暫停後，按「開始」接著計時，或按「歸零」清除。到 99:59 自動停止。",
+    "clock": "鎖定螢幕或切換 App 後，回來時會依裝置時間補算。調整系統時間會影響讀數。",
     "checkUpdate": "檢查更新並安裝",
     "checking": "檢查中…",
     "latest": "已是最新版。",
@@ -142,7 +347,11 @@ const messages = {
     "updates": "网站和主屏幕版都由你手动更新。想保留此版本，请在更新前下载离线 HTML。",
     "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
     "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
-    "clear": "清除",
+    "start": "开始",
+    "pause": "暂停",
+    "reset": "归零",
+    "usage": "左边是分钟，右边是秒。暂停后，按“开始”继续计时，或按“归零”清除。到 99:59 自动停止。",
+    "clock": "锁屏或切换应用后，返回时会按照设备时间补算。调整系统时间会影响读数。",
     "checkUpdate": "检查更新并安装",
     "checking": "检查中…",
     "latest": "已是最新版。",
@@ -161,7 +370,11 @@ const messages = {
     "updates": "ウェブ版とホーム画面のアプリは手動で更新します。今のバージョンを残すには、更新前にオフライン用の HTML をダウンロードしてください。",
     "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
     "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
-    "clear": "クリア",
+    "start": "開始",
+    "pause": "一時停止",
+    "reset": "リセット",
+    "usage": "分と秒を表示します。一時停止してからリセットするか、開始を押して続けます。99:59 で止まります。",
+    "clock": "画面ロックやアプリ切り替えの後は端末の時計で経過時間を再計算します。時刻の変更は計測に影響します。",
     "checkUpdate": "更新を確認してインストール",
     "checking": "確認中…",
     "latest": "最新のバージョンです。",
@@ -180,7 +393,11 @@ const messages = {
     "updates": "웹사이트와 홈 화면 앱은 직접 업데이트합니다. 현재 버전을 보관하려면 업데이트 전에 오프라인 HTML을 다운로드하세요.",
     "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
     "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
-    "clear": "초기화",
+    "start": "시작",
+    "pause": "일시 정지",
+    "reset": "초기화",
+    "usage": "분과 초를 표시합니다. 일시 정지한 뒤 시작을 눌러 계속하거나 초기화하세요. 99:59에 멈춥니다.",
+    "clock": "화면 잠금이나 앱 전환 후에는 기기 시계로 시간을 다시 계산합니다. 기기 시간을 바꾸면 기록에 영향을 줍니다.",
     "checkUpdate": "업데이트 확인 및 설치",
     "checking": "확인 중…",
     "latest": "최신 버전입니다.",
@@ -199,7 +416,11 @@ const messages = {
     "updates": "La web y la aplicación de la pantalla de inicio se actualizan manualmente. Para conservar esta versión, descarga el HTML sin conexión antes de actualizar.",
     "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
     "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
-    "clear": "Borrar",
+    "start": "Iniciar",
+    "pause": "Pausar",
+    "reset": "Reiniciar",
+    "usage": "Se muestran minutos y segundos. Pausa antes de reiniciar. Pulsa Iniciar para continuar. Se detiene en 99:59.",
+    "clock": "Tras bloquear la pantalla o cambiar de aplicación, se recalcula el tiempo con el reloj del dispositivo. Cambiar la hora afecta al resultado.",
     "checkUpdate": "Buscar e instalar actualizaciones",
     "checking": "Buscando…",
     "latest": "Ya tienes la última versión.",
@@ -218,7 +439,11 @@ const messages = {
     "updates": "O site e o app na tela inicial são atualizados manualmente. Para guardar esta versão, baixe o HTML offline antes de atualizar.",
     "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
     "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
-    "clear": "Limpar",
+    "start": "Iniciar",
+    "pause": "Pausar",
+    "reset": "Zerar",
+    "usage": "O visor mostra minutos e segundos. Pause antes de zerar. Toque em Iniciar para continuar. Para em 99:59.",
+    "clock": "Após bloquear a tela ou trocar de app, o tempo é recalculado pelo relógio do dispositivo. Mudar a hora afeta o resultado.",
     "checkUpdate": "Verificar e instalar atualizações",
     "checking": "Verificando…",
     "latest": "Você já tem a versão mais recente.",
@@ -237,7 +462,11 @@ const messages = {
     "updates": "Le site et l’application sur l’écran d’accueil se mettent à jour manuellement. Pour conserver cette version, téléchargez le fichier HTML hors ligne avant la mise à jour.",
     "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
     "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
-    "clear": "Effacer",
+    "start": "Démarrer",
+    "pause": "Pause",
+    "reset": "Zéro",
+    "usage": "Minutes et secondes. Faites une pause avant de remettre à zéro. Démarrer reprend le chronométrage. Arrêt à 99:59.",
+    "clock": "Après un verrouillage ou un changement d’appli, le temps est recalculé avec l’horloge de l’appareil. Modifier l’heure affecte le résultat.",
     "checkUpdate": "Rechercher et installer les mises à jour",
     "checking": "Vérification…",
     "latest": "La version est à jour.",
@@ -256,7 +485,11 @@ const messages = {
     "updates": "Website und Startbildschirm-App werden manuell aktualisiert. Lade vor dem Update die Offline-HTML-Datei herunter, um diese Version zu behalten.",
     "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
     "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
-    "clear": "Löschen",
+    "start": "Start",
+    "pause": "Pause",
+    "reset": "Reset",
+    "usage": "Minuten und Sekunden. Erst pausieren, dann zurücksetzen oder mit Start fortfahren. Bei 99:59 hält die Uhr an.",
+    "clock": "Nach einer Bildschirmsperre oder einem App-Wechsel wird die Zeit anhand der Geräteuhr berechnet. Eine Änderung der Uhrzeit beeinflusst die Messung.",
     "checkUpdate": "Updates suchen und installieren",
     "checking": "Suche läuft…",
     "latest": "Die Version ist aktuell.",
@@ -275,7 +508,11 @@ const messages = {
     "updates": "Il sito e l’app sulla schermata Home si aggiornano manualmente. Per conservare questa versione, scarica il file HTML offline prima di aggiornare.",
     "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
     "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
-    "clear": "Azzera",
+    "start": "Avvia",
+    "pause": "Pausa",
+    "reset": "Azzera",
+    "usage": "Minuti e secondi. Metti in pausa prima di azzerare. Premi Avvia per riprendere. Si ferma a 99:59.",
+    "clock": "Dopo il blocco dello schermo o un cambio di app, il tempo viene ricalcolato con l’orologio del dispositivo. Cambiare l’ora altera il risultato.",
     "checkUpdate": "Cerca e installa aggiornamenti",
     "checking": "Verifica in corso…",
     "latest": "Hai già la versione più recente.",
@@ -294,7 +531,11 @@ const messages = {
     "updates": "Сайт и приложение на главном экране обновляются вручную. Чтобы сохранить эту версию, скачайте автономный HTML-файл до обновления.",
     "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
     "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
-    "clear": "Сброс",
+    "start": "Старт",
+    "pause": "Пауза",
+    "reset": "Сброс",
+    "usage": "На экране минуты и секунды. После паузы нажмите «Старт», чтобы продолжить, или «Сброс», чтобы обнулить время. Остановка на 99:59.",
+    "clock": "После блокировки экрана или смены приложения время пересчитывается по часам устройства. Перевод часов влияет на результат.",
     "checkUpdate": "Проверить и установить обновления",
     "checking": "Проверка…",
     "latest": "У вас последняя версия.",
@@ -313,7 +554,11 @@ const messages = {
     "updates": "Web sitesi ve ana ekrandaki uygulama elle güncellenir. Bu sürümü saklamak için güncellemeden önce çevrimdışı HTML dosyasını indirin.",
     "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
     "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
-    "clear": "Sıfırla",
+    "start": "Başlat",
+    "pause": "Duraklat",
+    "reset": "Sıfırla",
+    "usage": "Dakika ve saniye gösterilir. Sıfırlamadan önce duraklatın. Devam etmek için Başlat’a dokunun. 99:59’da durur.",
+    "clock": "Ekranı kilitledikten veya uygulama değiştirdikten sonra süre cihaz saatine göre hesaplanır. Saati değiştirmek sonucu etkiler.",
     "checkUpdate": "Güncellemeleri denetle ve yükle",
     "checking": "Kontrol ediliyor…",
     "latest": "Sürüm güncel.",
@@ -332,7 +577,11 @@ const messages = {
     "updates": "يُحدَّث الموقع وتطبيق الشاشة الرئيسية يدويًا. للاحتفاظ بهذا الإصدار، نزّل ملف HTML للاستخدام دون اتصال قبل التحديث.",
     "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
     "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
-    "clear": "مسح",
+    "start": "ابدأ",
+    "pause": "إيقاف مؤقت",
+    "reset": "تصفير",
+    "usage": "تظهر الدقائق والثواني. أوقف العد قبل التصفير واضغط على «ابدأ» للمتابعة. يتوقف عند 99:59.",
+    "clock": "بعد قفل الشاشة أو تبديل التطبيقات، يُحسب الوقت عند العودة حسب ساعة الجهاز. تغيير الساعة يؤثر في النتيجة.",
     "checkUpdate": "التحقق من التحديثات وتثبيتها",
     "checking": "جارٍ التحقّق…",
     "latest": "لديك أحدث إصدار.",
@@ -351,7 +600,11 @@ const messages = {
     "updates": "वेबसाइट और होम स्क्रीन ऐप को आप खुद अपडेट करते हैं। यह संस्करण रखने के लिए अपडेट से पहले ऑफ़लाइन HTML डाउनलोड करें।",
     "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
     "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
-    "clear": "रीसेट",
+    "start": "शुरू करें",
+    "pause": "रोकें",
+    "reset": "रीसेट",
+    "usage": "समय मिनट और सेकंड में है। रीसेट से पहले रोकें। जारी रखने के लिए शुरू करें दबाएँ। घड़ी 99:59 पर रुकती है।",
+    "clock": "स्क्रीन लॉक करने या ऐप बदलने के बाद समय डिवाइस की घड़ी से फिर गिना जाता है। घड़ी बदलने से नतीजा बदल सकता है।",
     "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
     "checking": "जाँच जारी है…",
     "latest": "आपके पास नवीनतम संस्करण है।",
@@ -370,7 +623,11 @@ const messages = {
     "updates": "ওয়েবসাইট ও হোম স্ক্রিনের অ্যাপ নিজে আপডেট করুন। এই সংস্করণটি রাখতে আপডেটের আগে অফলাইন HTML ডাউনলোড করুন।",
     "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
     "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
-    "clear": "মুছুন",
+    "start": "শুরু",
+    "pause": "বিরতি",
+    "reset": "রিসেট",
+    "usage": "সময় মিনিট ও সেকেন্ডে দেখানো হয়। রিসেট করার আগে বিরতি দিন। চালিয়ে যেতে শুরু চাপুন। 99:59 এ থামবে।",
+    "clock": "স্ক্রিন লক বা অ্যাপ বদলের পর ফিরে এলে ডিভাইসের ঘড়ি থেকে সময় হিসাব করা হয়। ঘড়ি বদলালে ফল বদলাতে পারে।",
     "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
     "checking": "যাচাই চলছে…",
     "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
@@ -389,7 +646,11 @@ const messages = {
     "updates": "Situs dan aplikasi di layar utama diperbarui secara manual. Untuk menyimpan versi ini, unduh HTML offline sebelum memperbarui.",
     "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
     "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
-    "clear": "Hapus",
+    "start": "Mulai",
+    "pause": "Jeda",
+    "reset": "Atur ulang",
+    "usage": "Menit dan detik. Jeda sebelum mengatur ulang. Tekan Mulai untuk melanjutkan. Berhenti pada 99:59.",
+    "clock": "Setelah layar dikunci atau aplikasi diganti, waktu dihitung kembali berdasarkan jam perangkat. Mengubah jam memengaruhi hasil.",
     "checkUpdate": "Periksa dan instal pembaruan",
     "checking": "Memeriksa…",
     "latest": "Versi sudah terbaru.",
@@ -408,7 +669,11 @@ const messages = {
     "updates": "Bạn tự cập nhật trang web và ứng dụng trên màn hình chính. Để giữ phiên bản này, hãy tải tệp HTML ngoại tuyến trước khi cập nhật.",
     "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
     "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
-    "clear": "Xóa",
+    "start": "Bắt đầu",
+    "pause": "Tạm dừng",
+    "reset": "Đặt lại",
+    "usage": "Hiển thị phút và giây. Tạm dừng trước khi đặt lại. Nhấn Bắt đầu để tiếp tục. Đồng hồ dừng ở 99:59.",
+    "clock": "Sau khi khóa màn hình hoặc chuyển ứng dụng, thời gian được tính lại theo đồng hồ thiết bị. Đổi giờ sẽ ảnh hưởng đến kết quả.",
     "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
     "checking": "Đang kiểm tra…",
     "latest": "Bạn đang dùng phiên bản mới nhất.",
@@ -427,7 +692,11 @@ const messages = {
     "updates": "เว็บไซต์และแอปบนหน้าจอโฮมต้องอัปเดตด้วยตนเอง หากต้องการเก็บเวอร์ชันนี้ไว้ ให้ดาวน์โหลดไฟล์ HTML แบบออฟไลน์ก่อนอัปเดต",
     "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
     "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
-    "clear": "ล้าง",
+    "start": "เริ่ม",
+    "pause": "หยุดพัก",
+    "reset": "รีเซ็ต",
+    "usage": "แสดงนาทีและวินาที หยุดพักก่อนรีเซ็ต กดเริ่มเพื่อจับเวลาต่อ นาฬิกาจะหยุดที่ 99:59",
+    "clock": "เมื่อกลับมาหลังล็อกหน้าจอหรือสลับแอป ระบบจะคำนวณเวลาจากนาฬิกาของอุปกรณ์ การเปลี่ยนเวลาส่งผลต่อค่าที่แสดง",
     "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
     "checking": "กำลังตรวจสอบ…",
     "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
@@ -457,49 +726,191 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
-const el = id => document.getElementById(id);
-const storageKey = 'webSimpleStopwatch.language';
-const language = el('language');
-const dialog = document.querySelector('dialog');
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
-el('version').textContent = RELEASE;
-language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+const LIMIT = 5999000;
 
-function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
-  const t = messages[code];
-  document.documentElement.lang = code;
-  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
-  language.options[0].textContent = t.auto;
-  language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
-}
-language.onchange = () => {
-  choice = matchLanguage(language.value);
+function restore(raw) {
+  if (!raw) return { elapsed: 0, since: null };
   try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
+    const { elapsed, since } = JSON.parse(raw);
+    if (Number.isSafeInteger(elapsed) && elapsed >= 0 && elapsed <= LIMIT &&
+        (since === null || (Number.isSafeInteger(since) && since >= 0))) {
+      return { elapsed, since };
+    }
   } catch {}
-  if (location.protocol !== 'file:') {
-    const url = new URL(location.href);
-    url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
-  }
-  translate();
-};
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
-translate();
+  return { elapsed: 0, since: null };
+}
 
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+function elapsedAt(watch, now) {
+  const delta = watch.since === null ? 0 : Math.max(0, now - watch.since);
+  return Math.min(LIMIT, watch.elapsed + delta);
+}
+
+function transition(watch, action, now) {
+  const elapsed = elapsedAt(watch, now);
+  if (action === 'reset' && watch.since === null) return restore(null);
+  if (elapsed === LIMIT) return watch.since === null ? watch : { elapsed, since: null };
+  if (action !== 'toggle') return watch;
+  return { elapsed, since: watch.since === null ? now : null };
+}
+
+function formatTime(ms) {
+  const seconds = Math.floor(ms / 1000);
+  const pair = n => String(n).padStart(2, '0');
+  return pair(Math.floor(seconds / 60)) + ':' + pair(seconds % 60);
+}
+
+if (typeof module !== 'undefined') module.exports = { restore, elapsedAt, transition, formatTime, LIMIT };
+
+let watch;
+if (typeof document !== 'undefined') {
+  const el = id => document.getElementById(id);
+  const storageKey = 'webSimpleStopwatch.language';
+  const language = el('language');
+  const dialog = document.querySelector('dialog');
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+  el('version').textContent = RELEASE;
+  language.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+
+  function translate() {
+    const code = choice || detectLanguage(navigator.languages, navigator.language);
+    const t = messages[code];
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    language.options[0].textContent = t.auto;
+    language.value = choice || 'auto';
+    for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
+    for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+    render();
+  }
+  language.onchange = () => {
+    choice = matchLanguage(language.value);
+    try {
+      if (choice) localStorage.setItem(storageKey, choice);
+      else localStorage.removeItem(storageKey);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null,'',url);
+    }
+    translate();
+  };
+  window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
+  el('help').onclick = () => dialog.showModal();
+
+  // Fixed 56 × 96 centerlines keep every numeral in exactly the same place.
+  const glyphs = [
+    'M0 29C0 -10 56 -10 56 29V67C56 106 0 106 0 67Z',
+    'M6 18L31 0V96M7 96H55',
+    'M1 23C5 -10 56 -7 56 24Q56 37 41 51L0 92V96H56',
+    'M2 14C14 -9 54 -3 54 23Q54 46 27 46C68 46 64 96 28 96Q8 96 0 79',
+    'M44 96V0H40L0 65V68H56',
+    'M53 0H6L3 43C18 32 56 32 56 66C56 100 14 105 0 83',
+    'M51 10C34 -11 0 0 0 38V68C0 106 56 106 56 68C56 31 0 31 0 68',
+    'M0 0H56V3L17 96',
+    'M28 45C-5 45 -5 0 28 0C61 0 61 45 28 45C-9 45 -9 96 28 96C65 96 65 45 28 45Z',
+    'M5 86C22 107 56 96 56 58V28C56 -10 0 -10 0 28C0 65 56 65 56 28'
+  ];
+  const digits = el('digits').querySelectorAll('path');
+  const ticks = Array.from({length:61}, () => el('scale').appendChild(document.createElement('i')));
+  const reset = el('reset');
+  const toggle = el('toggle');
+  const key = 'webSimpleStopwatch.time.v1' + (location.protocol === 'file:' ? location.pathname : '');
+  watch = restore(null);
+  try { watch = restore(localStorage.getItem(key)); } catch {}
+  let timer;
+  let wakeLock;
+  let requesting = false;
+
+  async function syncWakeLock() {
+    if (!navigator.wakeLock || requesting) return;
+    if (watch.since === null || document.hidden) {
+      const lock = wakeLock;
+      wakeLock = null;
+      await lock?.release().catch(() => {});
+    } else if (!wakeLock || wakeLock.released) {
+      requesting = true;
+      try {
+        wakeLock = await navigator.wakeLock.request('screen');
+      } catch {} finally { requesting = false; }
+      if (watch.since === null || document.hidden) syncWakeLock();
+    }
+  }
+
+  function render() {
+    const t = messages[document.documentElement.lang];
+    const running = watch.since !== null;
+    toggle.classList.toggle('running', running);
+    toggle.disabled = watch.elapsed === LIMIT;
+    reset.disabled = running || watch.elapsed === 0;
+    el('action').textContent = running ? t.pause : t.start;
+    for (const button of [reset, toggle]) {
+      const label = button.querySelector('span');
+      label.style.fontSize = '';
+      if (label.offsetWidth > button.clientWidth * .82) {
+        label.style.fontSize = (button.clientWidth * .82 / label.offsetWidth) + 'em';
+      }
+    }
+  }
+
+  function draw(ms) {
+    const time = formatTime(ms);
+    if (el('value').textContent === time && digits[0].hasAttribute('d')) return;
+    el('value').textContent = time;
+    const numbers = time.replace(':','');
+    digits.forEach((path, i) => path.setAttribute('d', glyphs[numbers[i]]));
+    const second = Math.floor(ms / 1000) % 60;
+    ticks.forEach((tick, i) => {
+      tick.className = i === second ? 'current' : i < second ? 'lit' : '';
+    });
+  }
+
+  // The timeout only schedules paint. Time derives from the saved start instant.
+  function update(action) {
+    clearTimeout(timer);
+    const now = Date.now();
+    const next = transition(watch, action, now);
+    if (next !== watch) {
+      watch = next;
+      try { localStorage.setItem(key, JSON.stringify(watch)); } catch {}
+      render();
+    }
+    const ms = elapsedAt(watch, now);
+    draw(ms);
+    if (next.elapsed === LIMIT && wakeLock) syncWakeLock();
+    if (watch.since !== null && !document.hidden) {
+      timer = setTimeout(() => update(), 1000 - ms % 1000);
+    }
+  }
+  function operate(action) {
+    update(action);
+    syncWakeLock();
+  }
+  toggle.onclick = () => operate('toggle');
+  reset.onclick = () => operate('reset');
+  window.addEventListener('keydown', event => {
+    if (event.repeat && (event.key === 'Enter' || event.key === ' ') &&
+        (event.target === toggle || event.target === reset)) event.preventDefault();
+  });
+  window.addEventListener('resize', render);
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    try { watch = restore(localStorage.getItem(key)); } catch {}
+    render();
+    operate();
+  });
+  document.addEventListener('visibilitychange', () => operate());
+  window.addEventListener('storage', event => {
+    if (event.key !== key) return;
+    watch = restore(event.newValue);
+    render();
+    operate();
+  });
+  translate();
+  operate();
+}
 </script>
 </body>
 </html>

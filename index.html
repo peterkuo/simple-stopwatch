@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="webSimpleStopwatch — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="webSimpleStopwatch — a two-button, large-digit offline stopwatch for phones, tablets and desktops.">
   <title>webSimpleStopwatch</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
@@ -20,25 +20,61 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <main dir="ltr">
     <header>
-      <strong dir="ltr">webSimpleStopwatch</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+      <div class="badge">
+        <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+          <circle cx="16" cy="18" r="11.5"/>
+          <path d="M13 2h6M16 2v4M25 9l2-2M16 18l4-6"/>
+        </svg>
+        <small id="version"></small>
+      </div>
+      <button id="help" aria-label="Help" aria-haspopup="dialog"><span>?</span></button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+    <div class="face">
+      <div class="display" role="timer" aria-live="off">
+        <span id="value">00:00</span>
+        <svg id="digits" viewBox="0 0 350 114" aria-hidden="true" fill="none">
+          <g stroke="currentColor" stroke-width="16" stroke-linejoin="round" stroke-linecap="round">
+            <path transform="translate(9 9)"/>
+            <path transform="translate(92 9)"/>
+            <path transform="translate(202 9)"/>
+            <path transform="translate(285 9)"/>
+          </g>
+          <g fill="currentColor">
+            <circle cx="175" cy="34" r="9"/>
+            <circle cx="175" cy="80" r="9"/>
+          </g>
+        </svg>
+        <div id="scale" aria-hidden="true"></div>
+      </div>
+      <div class="controls">
+        <button id="reset" disabled>
+          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 6v11h11M6.6 16a14 14 0 1 1 .8 10"/>
+          </svg>
+          <span data-text="reset" dir="auto">Reset</span>
+        </button>
+        <button id="toggle">
+          <svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true">
+            <path class="play" d="M10 7Q10 2 15 5L35 17Q40 20 35 23L15 35Q10 38 10 33Z"/>
+            <path class="pause" d="M8 7Q8 5 10 5H15Q17 5 17 7V33Q17 35 15 35H10Q8 35 8 33ZM23 7Q23 5 25 5H30Q32 5 32 7V33Q32 35 30 35H25Q23 35 23 33Z"/>
+          </svg>
+          <span id="action" dir="auto">Start</span>
+        </button>
+      </div>
+    </div>
   </main>
   <dialog aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <label><span data-text="language">Language</span>
+      <select id="language" aria-label="Language"></select>
+    </label>
+    <p data-text="usage"></p>
+    <p data-text="clock"></p>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <span id="updateStatus" role="status"></span>
