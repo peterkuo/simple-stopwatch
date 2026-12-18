@@ -2,7 +2,7 @@
 
 [Open the local preview](http://127.0.0.1:4196/) after starting the server below, or open [offline.html](offline.html) locally in a browser.
 
-A two-button stopwatch for iPhone, iPad, Android phones and tablets, and desktop browsers. The fixed white digits show **minutes and seconds**. The small marks underneath track the seconds in each minute.
+A two-button stopwatch for iPhone, iPad, Android phones and tablets, and desktop browsers. The fixed white digits show **minutes and seconds**. The digits fill the available width in portrait and expand in landscape. The red Reset button brightens when it is available.
 
 - Press **Start** to begin, **Pause** to hold the time and **Start** again to resume.
 - **Reset** works only while stopped. The display stops at **99:59** and holds that time until you reset.

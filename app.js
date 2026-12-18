@@ -74,7 +74,7 @@ if (typeof document !== 'undefined') {
   window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
   el('help').onclick = () => dialog.showModal();
 
-  // Fixed 56 × 96 centerlines keep every numeral in exactly the same place.
+  // Both numeral sets keep the same horizontal positions and stroke weight.
   const glyphs = [
     'M0 29C0 -10 56 -10 56 29V67C56 106 0 106 0 67Z',
     'M6 18L31 0V96M7 96H55',
@@ -87,8 +87,24 @@ if (typeof document !== 'undefined') {
     'M28 45C-5 45 -5 0 28 0C61 0 61 45 28 45C-9 45 -9 96 28 96C65 96 65 45 28 45Z',
     'M5 86C22 107 56 96 56 58V28C56 -10 0 -10 0 28C0 65 56 65 56 28'
   ];
-  const digits = el('digits').querySelectorAll('path');
-  const ticks = Array.from({length:61}, () => el('scale').appendChild(document.createElement('i')));
+  // Longer stems for portrait layouts, with circular ends and colon dots.
+  const tallGlyphs = [
+    'M0 29C0 -10 56 -10 56 29V107C56 146 0 146 0 107Z',
+    'M6 20L31 0V136M7 136H55',
+    'M0 28C0 -10 56 -10 56 28Q56 45 43 68L0 133V136H56',
+    'M2 16C15 -11 54 -3 54 28V36Q54 66 27 66Q56 66 56 96V106C56 139 15 148 0 118',
+    'M44 136V0H40L0 90V94H56',
+    'M53 0H6L3 62C21 46 56 51 56 87V106C56 140 13 148 0 118',
+    'M52 12C35 -12 0 0 0 38V107C0 146 56 146 56 107V90C56 52 0 52 0 90',
+    'M0 0H56V3L17 136',
+    'M28 65Q3 65 3 37V27C3 -9 53 -9 53 27V37Q53 65 28 65Q0 65 0 94V107C0 146 56 146 56 107V94Q56 65 28 65Z',
+    'M4 124C21 148 56 136 56 98V29C56 -10 0 -10 0 29V46C0 84 56 84 56 46'
+  ];
+  const face = document.querySelector('.face');
+  const display = el('digits');
+  const digits = display.querySelectorAll('path');
+  const dots = display.querySelectorAll('circle');
+  let numerals;
   const reset = el('reset');
   const toggle = el('toggle');
   const key = 'webSimpleStopwatch.time.v1' + (location.protocol === 'file:' ? location.pathname : '');
@@ -114,6 +130,14 @@ if (typeof document !== 'undefined') {
   }
 
   function render() {
+    const tall = face.clientWidth <= face.clientHeight;
+    if (numerals !== (tall ? tallGlyphs : glyphs)) {
+      numerals = tall ? tallGlyphs : glyphs;
+      display.setAttribute('viewBox', tall ? '0 0 350 154' : '0 0 350 114');
+      dots[0].setAttribute('cy', tall ? 45 : 34);
+      dots[1].setAttribute('cy', tall ? 109 : 80);
+      draw(elapsedAt(watch, Date.now()));
+    }
     const t = messages[document.documentElement.lang];
     const running = watch.since !== null;
     toggle.classList.toggle('running', running);
@@ -131,14 +155,9 @@ if (typeof document !== 'undefined') {
 
   function draw(ms) {
     const time = formatTime(ms);
-    if (el('value').textContent === time && digits[0].hasAttribute('d')) return;
     el('value').textContent = time;
     const numbers = time.replace(':','');
-    digits.forEach((path, i) => path.setAttribute('d', glyphs[numbers[i]]));
-    const second = Math.floor(ms / 1000) % 60;
-    ticks.forEach((tick, i) => {
-      tick.className = i === second ? 'current' : i < second ? 'lit' : '';
-    });
+    digits.forEach((path, i) => path.setAttribute('d', numerals[numbers[i]]));
   }
 
   // The timeout only schedules paint. Time derives from the saved start instant.
