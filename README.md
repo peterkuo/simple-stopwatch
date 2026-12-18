@@ -1,8 +1,8 @@
 # webSimpleStopwatch
 
-[Open the local preview](http://127.0.0.1:4196/) after starting the server below, or open [offline.html](offline.html) locally in a browser.
+[Open the local preview](http://127.0.0.1:4198/) after starting the server below, or open [offline.html](offline.html) locally in a browser.
 
-A two-button stopwatch for iPhone, iPad, Android phones and tablets, and desktop browsers. The fixed white digits show **minutes and seconds**. The digits fill the available width in portrait and expand in landscape. The red Reset button brightens when it is available.
+A two-button stopwatch for iPhone, iPad, Android phones and tablets, and desktop browsers. The fixed white digits show **minutes and seconds**. The digits fill the available width in portrait and expand in landscape. Reset turns coral red when available. Start is green and Pause is amber. The icons and labels also identify the actions. In landscape, the buttons sit near the lower corners for two-thumb use.
 
 - Press **Start** to begin, **Pause** to hold the time and **Start** again to resume.
 - **Reset** works only while stopped. The display stops at **99:59** and holds that time until you reset.
@@ -27,7 +27,7 @@ Use Node.js 22.15+ or 24+ and Git. Run from the project root.
 ```sh
 node tools/offline.mjs
 node --test tools/verify.mjs
-node tools/preview.mjs 4196
+node tools/preview.mjs 4198
 ```
 
 Use a fresh port for development if a previous version is cached. Run `node tools/icons.mjs` to regenerate the three PNG icons. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Verify Pages separately.

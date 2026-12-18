@@ -77,28 +77,28 @@ if (typeof document !== 'undefined') {
   // Both numeral sets keep the same horizontal positions and stroke weight.
   const glyphs = [
     'M0 29C0 -10 56 -10 56 29V67C56 106 0 106 0 67Z',
-    'M6 18L31 0V96M7 96H55',
+    'M3 21L31 0V96M5 96H56',
     'M1 23C5 -10 56 -7 56 24Q56 37 41 51L0 92V96H56',
-    'M2 14C14 -9 54 -3 54 23Q54 46 27 46C68 46 64 96 28 96Q8 96 0 79',
+    'M2 12C14 -8 54 -4 54 23Q54 46 28 46H20M28 46C68 46 64 96 28 96Q9 96 0 81',
     'M44 96V0H40L0 65V68H56',
     'M53 0H6L3 43C18 32 56 32 56 66C56 100 14 105 0 83',
-    'M51 10C34 -11 0 0 0 38V68C0 106 56 106 56 68C56 31 0 31 0 68',
-    'M0 0H56V3L17 96',
-    'M28 45C-5 45 -5 0 28 0C61 0 61 45 28 45C-9 45 -9 96 28 96C65 96 65 45 28 45Z',
-    'M5 86C22 107 56 96 56 58V28C56 -10 0 -10 0 28C0 65 56 65 56 28'
+    'M48 4C20 -9 0 12 0 44V69C0 105 56 105 56 69C56 33 0 33 0 69',
+    'M0 0H56L14 96',
+    'M28 46C-5 46 -5 0 28 0C61 0 61 46 28 46C-9 46 -9 96 28 96C65 96 65 46 28 46Z',
+    'M8 92C36 105 56 84 56 52V27C56 -9 0 -9 0 27C0 63 56 63 56 27'
   ];
   // Longer stems for portrait layouts, with circular ends and colon dots.
   const tallGlyphs = [
     'M0 29C0 -10 56 -10 56 29V107C56 146 0 146 0 107Z',
-    'M6 20L31 0V136M7 136H55',
+    'M3 22L31 0V136M5 136H56',
     'M0 28C0 -10 56 -10 56 28Q56 45 43 68L0 133V136H56',
-    'M2 16C15 -11 54 -3 54 28V36Q54 66 27 66Q56 66 56 96V106C56 139 15 148 0 118',
+    'M2 15C15 -11 54 -3 54 28V36Q54 66 28 66H20M28 66Q56 66 56 96V106C56 139 15 148 0 120',
     'M44 136V0H40L0 90V94H56',
     'M53 0H6L3 62C21 46 56 51 56 87V106C56 140 13 148 0 118',
-    'M52 12C35 -12 0 0 0 38V107C0 146 56 146 56 107V90C56 52 0 52 0 90',
-    'M0 0H56V3L17 136',
-    'M28 65Q3 65 3 37V27C3 -9 53 -9 53 27V37Q53 65 28 65Q0 65 0 94V107C0 146 56 146 56 107V94Q56 65 28 65Z',
-    'M4 124C21 148 56 136 56 98V29C56 -10 0 -10 0 29V46C0 84 56 84 56 46'
+    'M48 5C19 -11 0 13 0 44V107C0 146 56 146 56 107V94C56 56 0 56 0 94',
+    'M0 0H56L14 136',
+    'M28 66Q3 66 3 38V27C3 -9 53 -9 53 27V38Q53 66 28 66Q0 66 0 94V107C0 146 56 146 56 107V94Q56 66 28 66Z',
+    'M8 131C37 147 56 123 56 92V29C56 -10 0 -10 0 29V42C0 80 56 80 56 42'
   ];
   const face = document.querySelector('.face');
   const display = el('digits');
@@ -133,9 +133,9 @@ if (typeof document !== 'undefined') {
     const tall = face.clientWidth <= face.clientHeight;
     if (numerals !== (tall ? tallGlyphs : glyphs)) {
       numerals = tall ? tallGlyphs : glyphs;
-      display.setAttribute('viewBox', tall ? '0 0 350 154' : '0 0 350 114');
-      dots[0].setAttribute('cy', tall ? 45 : 34);
-      dots[1].setAttribute('cy', tall ? 109 : 80);
+      display.setAttribute('viewBox', tall ? '0 0 362 158' : '0 0 362 118');
+      dots[0].setAttribute('cy', tall ? 47 : 36);
+      dots[1].setAttribute('cy', tall ? 111 : 82);
       draw(elapsedAt(watch, Date.now()));
     }
     const t = messages[document.documentElement.lang];
