@@ -188,3 +188,15 @@ test('invalid or missing storage falls back to an idle stopwatch', () => {
     assert.deepEqual(restore(value), empty);
   }
 });
+
+test('the sitemap and alternate links cover the default page and all languages', () => {
+  const home = 'https://peterkuo.github.io/webSimpleStopwatch/';
+  const expected = [['x-default',home], ...Object.keys(messages).map(lang=>[lang,home+'?lang='+lang])];
+  const html = read('index.html');
+  assert.ok(html.includes('<link rel="canonical" href="'+home+'">'));
+  const alternates = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)];
+  assert.deepEqual(alternates.map(match=>match.slice(1)),expected);
+  const locations = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)];
+  assert.deepEqual(locations.map(match=>match[1]),expected.map(pair=>pair[1]));
+  assert.ok(read('README.md').includes(home));
+});

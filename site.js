@@ -1,5 +1,16 @@
 'use strict';
 
+// Only an explicit language URL gets its own canonical link.
+const canonical = document.querySelector('link[rel="canonical"]');
+const requested = matchLanguage(new URLSearchParams(location.search).get('lang'));
+if (requested) {
+  const home = canonical.href;
+  canonical.href = home + '?lang=' + requested;
+  document.getElementById('language').addEventListener('change', () => {
+    canonical.href = home;
+  });
+}
+
 function canApplyUpdate() {
   return watch.since === null && watch.elapsed === 0;
 }

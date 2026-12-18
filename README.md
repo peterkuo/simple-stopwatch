@@ -1,6 +1,6 @@
 # webSimpleStopwatch
 
-[Open the local preview](http://127.0.0.1:4198/) after starting the server below, or open [offline.html](offline.html) locally in a browser.
+**[Open webSimpleStopwatch](https://peterkuo.github.io/webSimpleStopwatch/)**
 
 A two-button stopwatch for iPhone, iPad, Android phones and tablets, and desktop browsers. The fixed white digits show **minutes and seconds**. The digits fill the available width in portrait and expand in landscape. Reset turns coral red when available. Start is green and Pause is amber. The icons and labels also identify the actions. In landscape, the buttons sit near the lower corners for two-thumb use.
 
@@ -18,7 +18,9 @@ With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open
 
 For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online over HTTPS to cache the app. Local network HTTP previews are for layout and controls.
 
-Open **?** to select a language. Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. The language preference, elapsed time and start timestamp stay in local browser storage when available. Clearing site data removes them. The HTML download contains no saved readings. There are no analytics or third-party requests.
+Open **?** to select a language. Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. The language preference, elapsed time and start timestamp stay in local browser storage when available. Clearing site data removes them. The HTML download contains no saved readings. The app has no analytics or third-party requests. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs visitor IP addresses for security.
+
+[English](https://peterkuo.github.io/webSimpleStopwatch/?lang=en) · [繁體中文](https://peterkuo.github.io/webSimpleStopwatch/?lang=zh-TW) · [简体中文](https://peterkuo.github.io/webSimpleStopwatch/?lang=zh-CN) · [日本語](https://peterkuo.github.io/webSimpleStopwatch/?lang=ja) · [한국어](https://peterkuo.github.io/webSimpleStopwatch/?lang=ko) · [Español](https://peterkuo.github.io/webSimpleStopwatch/?lang=es) · [Português](https://peterkuo.github.io/webSimpleStopwatch/?lang=pt) · [Français](https://peterkuo.github.io/webSimpleStopwatch/?lang=fr) · [Deutsch](https://peterkuo.github.io/webSimpleStopwatch/?lang=de) · [Italiano](https://peterkuo.github.io/webSimpleStopwatch/?lang=it) · [Русский](https://peterkuo.github.io/webSimpleStopwatch/?lang=ru) · [Türkçe](https://peterkuo.github.io/webSimpleStopwatch/?lang=tr) · [العربية](https://peterkuo.github.io/webSimpleStopwatch/?lang=ar) · [हिन्दी](https://peterkuo.github.io/webSimpleStopwatch/?lang=hi) · [বাংলা](https://peterkuo.github.io/webSimpleStopwatch/?lang=bn) · [Bahasa Indonesia](https://peterkuo.github.io/webSimpleStopwatch/?lang=id) · [Tiếng Việt](https://peterkuo.github.io/webSimpleStopwatch/?lang=vi) · [ไทย](https://peterkuo.github.io/webSimpleStopwatch/?lang=th)
 
 ## Development
 
@@ -30,7 +32,7 @@ node --test tools/verify.mjs
 node tools/preview.mjs 4198
 ```
 
-Use a fresh port for development if a previous version is cached. Run `node tools/icons.mjs` to regenerate the three PNG icons. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Verify Pages separately.
+Open [the local preview](http://127.0.0.1:4198/). Use a fresh port for development if a previous version is cached. Run `node tools/icons.mjs` to regenerate the three PNG icons. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Verify Pages separately.
 
 ## Author and license
 
