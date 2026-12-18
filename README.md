@@ -2,7 +2,11 @@
 
 **[Open webSimpleStopwatch](https://peterkuo.github.io/webSimpleStopwatch/)**
 
-A two-button stopwatch for iPhone, iPad, Android phones and tablets, and desktop browsers. The fixed white digits show **minutes and seconds**. The digits fill the available width in portrait and expand in landscape. Reset turns coral red when available. Start is green and Pause is amber. The icons and labels also identify the actions. In landscape, the buttons sit near the lower corners for two-thumb use.
+**Our goal is zero operating mistakes for older adults.** Two large buttons stay in place. Reset stays on the left and locks while the stopwatch runs, so a stray tap cannot erase an active reading. Start and Pause share the button on the right.
+
+Large white digits on black show **minutes and seconds**. The digits stay aligned as the time changes. Start is green, Pause is amber and Reset turns coral red when available. Each button has a symbol and a label so you can use it without relying on color.
+
+Use it on iPhone, iPad, Android phones and tablets, or a desktop browser. In landscape, each thumb can reach a button near a lower corner.
 
 - Press **Start** to begin, **Pause** to hold the time and **Start** again to resume.
 - **Reset** works only while stopped. The display stops at **99:59** and holds that time until you reset.
@@ -18,7 +22,7 @@ With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open
 
 For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online over HTTPS to cache the app. Local network HTTP previews are for layout and controls.
 
-Open **?** to select a language. Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. The language preference, elapsed time and start timestamp stay in local browser storage when available. Clearing site data removes them. The HTML download contains no saved readings. The app has no analytics or third-party requests. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs visitor IP addresses for security.
+Open **?** to select a language. Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. The language preference, elapsed time and start timestamp stay in local browser storage when available. Clearing site data removes them. The HTML download contains no saved readings. On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page views under one fixed path and title. It can receive the public language code, browser and screen information. The stopwatch sends no readings, button presses or referring page URL to GoatCounter. Local previews, offline launches and the standalone HTML file skip analytics. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs visitor IP addresses for security.
 
 [English](https://peterkuo.github.io/webSimpleStopwatch/?lang=en) · [繁體中文](https://peterkuo.github.io/webSimpleStopwatch/?lang=zh-TW) · [简体中文](https://peterkuo.github.io/webSimpleStopwatch/?lang=zh-CN) · [日本語](https://peterkuo.github.io/webSimpleStopwatch/?lang=ja) · [한국어](https://peterkuo.github.io/webSimpleStopwatch/?lang=ko) · [Español](https://peterkuo.github.io/webSimpleStopwatch/?lang=es) · [Português](https://peterkuo.github.io/webSimpleStopwatch/?lang=pt) · [Français](https://peterkuo.github.io/webSimpleStopwatch/?lang=fr) · [Deutsch](https://peterkuo.github.io/webSimpleStopwatch/?lang=de) · [Italiano](https://peterkuo.github.io/webSimpleStopwatch/?lang=it) · [Русский](https://peterkuo.github.io/webSimpleStopwatch/?lang=ru) · [Türkçe](https://peterkuo.github.io/webSimpleStopwatch/?lang=tr) · [العربية](https://peterkuo.github.io/webSimpleStopwatch/?lang=ar) · [हिन्दी](https://peterkuo.github.io/webSimpleStopwatch/?lang=hi) · [বাংলা](https://peterkuo.github.io/webSimpleStopwatch/?lang=bn) · [Bahasa Indonesia](https://peterkuo.github.io/webSimpleStopwatch/?lang=id) · [Tiếng Việt](https://peterkuo.github.io/webSimpleStopwatch/?lang=vi) · [ไทย](https://peterkuo.github.io/webSimpleStopwatch/?lang=th)
 

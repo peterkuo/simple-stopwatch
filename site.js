@@ -59,3 +59,25 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     }
   };
 }
+
+// count.js reads location.search independently of the page path.
+// Allow only the public entry points and never bind interaction events.
+function loadPageCounter() {
+  const path = '/webSimpleStopwatch/';
+  if (location.origin !== 'https://peterkuo.github.io' ||
+      (location.pathname !== path && location.pathname !== path + 'index.html') ||
+      navigator.onLine !== true || location.hash) return;
+  if (location.search && (!requested || location.search !== '?lang=' + requested)) return;
+
+  const script = document.createElement('script');
+  script.async = true;
+  script.referrerPolicy = 'origin';
+  script.dataset.goatcounter = 'https://taione.goatcounter.com/count';
+  script.dataset.goatcounterSettings = JSON.stringify({
+    path, title: 'webSimpleStopwatch', referrer: '', no_events: true
+  });
+  script.src = 'https://gc.zgo.at/count.js';
+  document.head.appendChild(script);
+}
+
+loadPageCounter();

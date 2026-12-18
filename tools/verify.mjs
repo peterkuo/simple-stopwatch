@@ -200,3 +200,41 @@ test('the sitemap and alternate links cover the default page and all languages',
   assert.deepEqual(locations.map(match=>match[1]),expected.map(pair=>pair[1]));
   assert.ok(read('README.md').includes(home));
 });
+
+test('GoatCounter counts only public online stopwatch views and never binds events', () => {
+  const home = 'https://peterkuo.github.io/webSimpleStopwatch/';
+  const { matchLanguage } = createRequire(import.meta.url)('../locales.js');
+  function scriptsFor(url, onLine = true) {
+    const scripts = [];
+    const document = {
+      querySelector: () => ({href:home}),
+      getElementById: () => ({addEventListener(){}}),
+      createElement(tag) { assert.equal(tag, 'script'); return {dataset:{}}; },
+      head: {appendChild(script) {scripts.push(script);}}
+    };
+    runInNewContext(read('site.js'), {document, location:new URL(url), navigator:{onLine},
+      URLSearchParams, matchLanguage});
+    return scripts;
+  }
+  for (const suffix of ['', 'index.html', ...Object.keys(messages).map(code=>'?lang='+code)]) {
+    const scripts = scriptsFor(home + suffix);
+    assert.equal(scripts.length,1);
+    const [script] = scripts;
+    assert.equal(script.src,'https://gc.zgo.at/count.js');
+    assert.equal(script.async,true);
+    assert.equal(script.referrerPolicy,'origin');
+    assert.equal(script.dataset.goatcounter,'https://taione.goatcounter.com/count');
+    assert.deepEqual(JSON.parse(script.dataset.goatcounterSettings), {
+      path:'/webSimpleStopwatch/',title:'webSimpleStopwatch',referrer:'',no_events:true
+    });
+  }
+  assert.deepEqual(scriptsFor(home,false),[]);
+  for (const url of ['http://127.0.0.1:4198/', 'file:///offline.html',
+    home.replace('https:','http:'), home.replace('github.io','github.io.example.org'),
+    home.replace('Simple',''), home+'offline.html', home+'test/',home+'?lang=zh-TW&extra=value',
+    home+'?lang=unknown',home+'?source=private',home+'#private']) {
+    assert.deepEqual(scriptsFor(url),[],url);
+  }
+  assert.doesNotMatch(read('sw.js'), /goatcounter|gc\.zgo\.at/i);
+  assert.doesNotMatch(read('offline.html'), /goatcounter|gc\.zgo\.at/i);
+});

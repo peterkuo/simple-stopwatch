@@ -20,11 +20,11 @@ node --test tools/verify.mjs
 node tools/preview.mjs 4198
 ```
 
-已登記共用 webApps.html 的「極簡碼表」，核對 Local 的 webSimpleStopwatch/ 子路徑與 v001，GitHub Pages 設定如下。每次部署後需重新核對清單上的正式版號。共用服務啟動後從 webapp-kit 執行 `node tools/catalog.mjs --refresh`。區網 HTTP 僅用於預覽，離線快取與手動更新請用 localhost 或 HTTPS 驗收。
+已登記共用 webApps.html 的「極簡碼表」，本機路徑為 webSimpleStopwatch/，GitHub Pages 設定如下。每次部署後需重新核對清單上的正式版號。共用服務啟動後從 webapp-kit 執行 `node tools/catalog.mjs --refresh`。區網 HTTP 僅用於預覽，離線快取與手動更新請用 localhost 或 HTTPS 驗收。
 
 ## 驗收
 
-- Node.js 24.20.0 測試 13 項通過，含網站地圖與語言網址。含全部 6,000 個整秒顯示、秒分進位、暫停續計、歸零保護、上限、資料損壞、語言、下載、快取及更新。
+- Node.js 24.20.0 測試 14 項通過，涵蓋統計限制、網站地圖、語言網址、全部 6,000 個整秒顯示、秒分進位、暫停續計、歸零保護、上限、資料損壞、語言、下載、快取及更新。
 - Windows Edge 無頭瀏覽器模擬觸控。320×568、360×800、390×844、768×1024、800×1280、412×600、1440×900、430×932、667×375、1024×1366、375×812、768×900 及各自轉向，分別套用一般與模擬安全區，共 48 組。18 語系逐一切換，無水平溢出或按鍵移位。測過手動選語、重載、自動、網址覆寫、阿拉伯文方向、開始、暫停、歸零與上限。已檢視手機與平板截圖。依瀏覽器顯示的前景與背景色，讀數對比約 19.9:1，靜止時的開始、暫停、可用歸零鍵文字分別約 12.2:1、12.7:1、7.2:1。仍待長者實際試讀與操作。
 - Ctrl+S、模擬 Meta+S 和問號下載皆與建置成品逐位元組相同。將單一檔案另存到空目錄，用全新離線環境從 file:// 開啟，計時、暫停、語言、重載和歸零通過，復線後無外部請求。
 - 本機測試站模擬新版本，已驗證離線重開、復線仍維持原版、手動檢查最新、計時中更新延後至重開、重開保留讀數、下載失敗保留原版、重試成功。這些測試未變更產品版號或遠端。
@@ -34,4 +34,5 @@ node tools/preview.mjs 4198
 
 - 公開儲存庫 [peterkuo/webSimpleStopwatch](https://github.com/peterkuo/webSimpleStopwatch)，origin 指向該庫。GitHub Pages 來源為 main 根目錄，正式入口 [webSimpleStopwatch](https://peterkuo.github.io/webSimpleStopwatch/)。已設定英文 About、Website、README。保留原版操作、字形和離線單檔。自動入口與 18 種語言共 19 個網址，由 index.html、site.js、sitemap.xml 及測試維護。
 - 收到發布指示後，於乾淨 main 執行 `node tools/publish.mjs`。以 `git rev-parse HEAD`、`git ls-remote origin refs/heads/main` 比對提交，另核對 Pages 部署對應提交、正式版 version.js、介面、下載與共用清單。使用乾淨瀏覽器避免手動快取影響驗收。
-- 尚未提供本專案 GoatCounter 站台或 Google Search Console 驗證資料，未啟用追蹤或提交索引。不得沿用其他 App 的設定。
+- v002 的英文 About 和 README 以「長者操作零失誤」為設計目標，未宣稱實測零錯誤。使用者指定 taione.goatcounter.com，site.js 只統計本工具正式站連線瀏覽，固定 /webSimpleStopwatch/ 與 webSimpleStopwatch，不綁按鍵。不將任意查詢參數送往統計服務。URL 有額外參數或片段時略過，離線單檔不載入。查核共用後台時僅看本工具的收件狀態。
+- Google Search Console 需用本工具的完整正式網址前置字元，核對擁有權後提交 sitemap.xml。尚待登入驗證，不沿用其他專案的標籤。
