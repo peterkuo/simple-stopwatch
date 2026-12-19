@@ -1,5 +1,11 @@
 # webSimpleStopwatch 接手紀錄
 
+## 手動更新與頂端檢查
+
+本次列入 [webApps](https://peterkuo.github.io/webApps/) 公開目錄，README 加入回程連結。首次成功快取後，僅在問號內按「檢查更新並安裝」才查版。
+
+Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版、更新失敗保留原版，以及安裝後斷網重開。仍需在 iPhone、iPad 的 Safari 和主畫面實測頂端清晰度及工具列伸縮，Android 手機和平板 Chrome 亦待實機確認。
+
 ## 目前狀態
 
 2026-12-19，使用者選定 bf94bfe 的高對比介面作為 v001，已確認獨立公開發布。依 webapp-kit 建立，沒有修改 webTimer。共用規則無新增偏好，本專案使用建立時的 docs/WEBAPP-RULES.md 快照。

@@ -1,6 +1,6 @@
 # webSimpleStopwatch
 
-**[Open webSimpleStopwatch](https://peterkuo.github.io/webSimpleStopwatch/)**
+**[Open webSimpleStopwatch](https://peterkuo.github.io/webSimpleStopwatch/)** · [Browse all apps](https://peterkuo.github.io/webApps/)
 
 **Our goal is zero operating mistakes for older adults.** Two large buttons stay in place. Reset stays on the left and locks while the stopwatch runs, so a stray tap cannot erase an active reading. Start and Pause share the button on the right.
 
