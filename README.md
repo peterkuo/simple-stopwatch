@@ -12,9 +12,9 @@ Use it on iPhone, iPad, Android phones and tablets, or a desktop browser. In lan
 - **Reset** works only while stopped. The display stops at **99:59** and holds that time until you reset.
 - A screen lock or app switch may suspend the display. When you return, elapsed time is recalculated from the device clock. Changing the system time can affect the result. The app requests a screen wake lock while running when available.
 
-## Manual updates and offline use
+## Updates and offline use
 
-Once cached, the website and Home Screen app keep the installed version. Choose **? → Check for updates and install** to check for and install a newer version. If the stopwatch is running or has a saved reading, the update takes effect on the next launch. Clearing browser data or losing the cache can load the newest release.
+Browser tabs check for a newer release each time you open or reload the page. Installed apps keep a separate cached version. Use **? → Check for updates and install** inside the installed app to upgrade it. If the stopwatch is running or has a saved reading, the update takes effect on the next launch. Clearing browser data or losing the cache can load the newest release.
 
 To keep a version, download its offline HTML before updating. The saved file stays on that version even when connected to the internet. Keep the old file and download a new copy after updating the website.
 
