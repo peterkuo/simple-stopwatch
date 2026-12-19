@@ -1,3 +1,4 @@
+import { homeFiles } from './home.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -237,4 +238,12 @@ test('GoatCounter counts only public online stopwatch views and never binds even
   }
   assert.doesNotMatch(read('sw.js'), /goatcounter|gc\.zgo\.at/i);
   assert.doesNotMatch(read('offline.html'), /goatcounter|gc\.zgo\.at/i);
+});
+
+test('all localized install files match the directory and are cached', () => {
+  const worker = read('sw.js');
+  for (const [file, contents] of Object.entries(homeFiles())) {
+    assert.equal(read(file), contents, file);
+    assert.ok(worker.includes("'./" + file + "'"), file);
+  }
 });

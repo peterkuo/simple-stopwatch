@@ -1,6 +1,6 @@
 {
-  "name": "webSimpleStopwatch",
-  "short_name": "Stopwatch",
+  "name": "Simple stopwatch",
+  "short_name": "Simple stopwatch",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
@@ -18,5 +18,6 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "dir": "ltr"
 }
