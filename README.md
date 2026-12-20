@@ -1,6 +1,6 @@
 # Simple stopwatch
 
-**[Open Simple stopwatch](https://peterkuo.github.io/simple-stopwatch/)** · [Browse all apps](https://peterkuo.github.io/apps/)
+**[Open Simple stopwatch](https://peterkuo.github.io/simple-stopwatch/)** · [Browse all apps](https://peterkuo.github.io/webApps/)
 
 **Our goal is zero operating mistakes for older adults.** Two large buttons stay in place. Reset stays on the left and locks while the stopwatch runs, so a stray tap cannot erase an active reading. Start and Pause share the button on the right.
 
