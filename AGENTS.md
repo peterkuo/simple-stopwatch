@@ -1,4 +1,4 @@
-# webSimpleStopwatch 專案規則
+# simple-stopwatch 專案規則
 
 此為獨立的 GitHub Pages Web App。先讀全域指示指定的共用庫，或相鄰的 ../webapp-kit/AGENTS.md 及其共用章節。無法存取時，讀 [完整規則快照](docs/WEBAPP-RULES.md)。本專案的具體例外優先。用繁體中文溝通。
 
@@ -10,4 +10,4 @@
 
 - 黑底、高對比、大字、固定兩位分與兩位秒，數字下方不放刻度。直橫向都盡量放大讀數，維持歸零在左、開始／暫停在右。橫向按鍵靠近左右下角。歸零可用時才亮紅，停用時深灰紅。開始綠、暫停黃，圖示與文字同步切換。使用者要的是易讀、低負擔、有實體按鍵感的簡單碼表。語言、安裝與下載集中在問號裡。
 - 目前設計在計時時禁用歸零，暫停後可續計或歸零，到 99:59 停住。變動時驗收背景恢復、數字進位、按鍵位置及匿名離線檔。
-- 本專案獨立於 webTimer 和 webStopwatch。已確認公開儲存庫 [peterkuo/webSimpleStopwatch](https://github.com/peterkuo/webSimpleStopwatch)，以 main 根目錄發布至 [GitHub Pages](https://peterkuo.github.io/webSimpleStopwatch/)。不得沿用其他 App 的發布目的地或追蹤設定。
+- 本專案獨立於 webTimer 和 webStopwatch。已確認公開儲存庫 [peterkuo/simple-stopwatch](https://github.com/peterkuo/simple-stopwatch)，以 main 根目錄發布至 [GitHub Pages](https://peterkuo.github.io/simple-stopwatch/)。不得沿用其他 App 的發布目的地或追蹤設定。

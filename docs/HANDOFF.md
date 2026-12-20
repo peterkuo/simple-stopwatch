@@ -62,3 +62,7 @@ node tools/preview.mjs 4198
 - 收到發布指示後，於乾淨 main 執行 `node tools/publish.mjs`。以 `git rev-parse HEAD`、`git ls-remote origin refs/heads/main` 比對提交，另核對 Pages 部署對應提交、正式版 version.js、介面、下載與共用清單。使用乾淨瀏覽器避免手動快取影響驗收。
 - v002 的英文 About 和 README 以「長者操作零失誤」為設計目標，未宣稱實測零錯誤。使用者指定 taione.goatcounter.com，site.js 只統計本工具正式站連線瀏覽，固定 /webSimpleStopwatch/ 與 webSimpleStopwatch，不綁按鍵。不將任意查詢參數送往統計服務。URL 有額外參數或片段時略過，離線單檔不載入。查核共用後台時僅看本工具的收件狀態。
 - Google Search Console 需用本工具的完整正式網址前置字元，核對擁有權後提交 sitemap.xml。尚待登入驗證，不沿用其他專案的標籤。
+
+## v009 · 直接更名
+
+- webSimpleStopwatch 移至 [simple-stopwatch](https://peterkuo.github.io/simple-stopwatch/)，保留 Git 歷史、舊版封存與原有偏好儲存鍵。舊圖示可能需要從新網址重新加入主畫面。後續使用新專案名稱，較早的紀錄沿用當時路徑。

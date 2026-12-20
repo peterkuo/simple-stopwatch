@@ -196,7 +196,7 @@ test('invalid or missing storage falls back to an idle stopwatch', () => {
 });
 
 test('the sitemap and alternate links cover the default page and all languages', () => {
-  const home = 'https://peterkuo.github.io/webSimpleStopwatch/';
+  const home = 'https://peterkuo.github.io/simple-stopwatch/';
   const expected = [['x-default',home], ...Object.keys(messages).map(lang=>[lang,home+'?lang='+lang])];
   const html = read('index.html');
   assert.ok(html.includes('<link rel="canonical" href="'+home+'">'));
@@ -208,7 +208,7 @@ test('the sitemap and alternate links cover the default page and all languages',
 });
 
 test('GoatCounter counts only public online stopwatch views and never binds events', () => {
-  const home = 'https://peterkuo.github.io/webSimpleStopwatch/';
+  const home = 'https://peterkuo.github.io/simple-stopwatch/';
   const { matchLanguage } = createRequire(import.meta.url)('../locales.js');
   function scriptsFor(url, onLine = true) {
     const scripts = [];
@@ -231,13 +231,13 @@ test('GoatCounter counts only public online stopwatch views and never binds even
     assert.equal(script.referrerPolicy,'origin');
     assert.equal(script.dataset.goatcounter,'https://taione.goatcounter.com/count');
     assert.deepEqual(JSON.parse(script.dataset.goatcounterSettings), {
-      path:'/webSimpleStopwatch/',title:'webSimpleStopwatch',referrer:'',no_events:true
+      path:'/simple-stopwatch/',title:'simple-stopwatch',referrer:'',no_events:true
     });
   }
   assert.deepEqual(scriptsFor(home,false),[]);
   for (const url of ['http://127.0.0.1:4198/', 'file:///offline.html',
     home.replace('https:','http:'), home.replace('github.io','github.io.example.org'),
-    home.replace('Simple',''), home+'offline.html', home+'test/',home+'?lang=zh-TW&extra=value',
+    home.replace('simple-',''), home+'offline.html', home+'test/',home+'?lang=zh-TW&extra=value',
     home+'?lang=unknown',home+'?source=private',home+'#private']) {
     assert.deepEqual(scriptsFor(url),[],url);
   }
