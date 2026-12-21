@@ -1,6 +1,6 @@
 {
-  "name": "簡易碼錶",
-  "short_name": "簡易碼錶",
+  "name": "極簡碼表",
+  "short_name": "極簡碼表",
   "lang": "zh-TW",
   "start_url": "./",
   "scope": "./",

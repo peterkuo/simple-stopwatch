@@ -288,3 +288,12 @@ test('browser launches advance independently from installed windows, including o
   assert.match(await open('?__launch=browser'),/__assets=browser.*3$/);
   assert.deepEqual(state,{manual:1,browser:3});
 });
+
+test('Traditional Chinese stopwatch title, installation and offline name agree', () => {
+  const name = '極簡碼表';
+  const manifest = JSON.parse(read('manifest-zh-TW.webmanifest'));
+  assert.equal(manifest.name, name);
+  assert.equal(manifest.short_name, name);
+  assert.equal(JSON.parse(read('tools/directory-names.json'))['zh-TW'], name);
+  for (const file of ['home-names.js','offline.html']) assert.ok(read(file).includes('"zh-TW": "'+name+'"'));
+});
