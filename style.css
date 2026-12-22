@@ -182,6 +182,14 @@ select, #update, #offline {
 a, #updateStatus { color: var(--mint); }
 p { margin: .8em 0 1.2em; }
 h3 + p { margin-top: .25em; }
+.story {
+  border-top: 1px solid #46494c;
+  padding-top: 1.2rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.story p { margin-block: .85em; }
+.story h3 { font-size: 1.25rem; }
 footer { border-top: 1px solid #46494c; color: #c3c6c8; font-size: 1rem; }
 pre { white-space: pre-wrap; font-size: .9rem; }
 

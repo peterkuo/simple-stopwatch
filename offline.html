@@ -195,6 +195,14 @@ select, #update, #offline {
 a, #updateStatus { color: var(--mint); }
 p { margin: .8em 0 1.2em; }
 h3 + p { margin-top: .25em; }
+.story {
+  border-top: 1px solid #46494c;
+  padding-top: 1.2rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.story p { margin-block: .85em; }
+.story h3 { font-size: 1.25rem; }
 footer { border-top: 1px solid #46494c; color: #c3c6c8; font-size: 1rem; }
 pre { white-space: pre-wrap; font-size: .9rem; }
 
@@ -268,6 +276,16 @@ pre { white-space: pre-wrap; font-size: .9rem; }
     <p data-text="usage"></p>
     <p data-text="clock"></p>
     <p data-text="fixedVersion"></p>
+    <section class="story" aria-labelledby="storyTitle">
+      <h3 id="storyTitle" data-text="storyTitle"></h3>
+      <p data-text="storyIntro"></p>
+      <p data-text="storyTrouble"></p>
+      <p data-text="storySimplify"></p>
+      <p><span data-text="storyFractions"></span><br><span data-text="storyHours"></span></p>
+      <p data-text="storyButtons"></p>
+      <p data-text="storyToday"></p>
+      <p><strong data-text="storyClosing"></strong></p>
+    </section>
     <footer>
       <p data-text="author"></p>
       <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
@@ -294,13 +312,22 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v011';
+const RELEASE = 'v012';
 </script>
 <script>
 'use strict';
 
 const messages = {
   "en": {
+    "storyTitle": "The story behind this stopwatch",
+    "storyIntro": "Think this stopwatch looks a little too simple? I made it especially for my mom.",
+    "storyTrouble": "Every day, Mom helps Dad with his rehab exercises. All she wanted to do was time him. But there were so many features and menus inside menus, and even on a tablet the numbers were too small. She kept tapping the wrong thing and calling me to come over.",
+    "storySimplify": "So I started cutting things out. Then I cut some more.",
+    "storyFractions": "Fractions of a second? Hard on the eyes, and who needs them?",
+    "storyHours": "Hours? More than an hour of exercise is a bit much for Dad.",
+    "storyButtons": "In the end, all that was left was a set of big numbers and two buttons.",
+    "storyToday": "Now Mom uses this stopwatch every day to time Dad’s exercises. When he’s done, he looks at how long he kept going. He’s pretty proud of himself.",
+    "storyClosing": "This is about as simple as I can make a stopwatch, with buttons that are hard to mix up and numbers older eyes can read even during exercise.",
     "name": "English",
     "language": "Language",
     "auto": "Automatic",
@@ -326,6 +353,15 @@ const messages = {
     "updateFailed": "Update failed. Try again when online."
   },
   "zh-TW": {
+    "storyTitle": "這個碼錶的小故事",
+    "storyIntro": "別以為這個碼錶簡陋得太誇張。這可是我特地為我老媽做的。",
+    "storyTrouble": "老媽每天都要幫老爸做復健。想幫他計個時，偏偏碼錶的功能太多、選單太多層，就算用了平板，字還是不夠大。老媽總是按錯，然後就得打電話叫我過去。",
+    "storySimplify": "於是，我把功能砍了又砍。",
+    "storyFractions": "小數點後的秒數？看了眼花，又用不到。",
+    "storyHours": "小時？運動超過一小時，老爸也吃不消。",
+    "storyButtons": "最後，就剩下大大的數字和兩個按鈕。",
+    "storyToday": "現在，老媽每天陪老爸做復健，都用這個碼錶幫他計時。做完了，老爸看看自己今天運動了多久，還挺有成就感的。",
+    "storyClosing": "這大概就是我能做出來，最簡單、最不容易按錯，也最能讓老人家在運動時看得清楚的碼錶了。",
     "name": "繁體中文",
     "language": "語言",
     "auto": "自動偵測",
@@ -351,6 +387,15 @@ const messages = {
     "updateFailed": "更新失敗，請確認連線後再試。"
   },
   "zh-CN": {
+    "storyTitle": "这个秒表的小故事",
+    "storyIntro": "别看这个秒表简单得有点过头。这可是我特意给我老妈做的。",
+    "storyTrouble": "老妈每天都要帮老爸做康复训练。想给他计个时，偏偏秒表的功能太多、菜单一层套一层，就算用了平板，字还是不够大。老妈总是按错，然后就得打电话叫我过去。",
+    "storySimplify": "于是，我把功能砍了又砍。",
+    "storyFractions": "小数点后面的秒数？看着眼花，又用不上。",
+    "storyHours": "小时？锻炼超过一小时，老爸也吃不消。",
+    "storyButtons": "最后，就剩下大大的数字和两个按钮。",
+    "storyToday": "现在，老妈每天陪老爸做康复训练，都用这个秒表给他计时。练完了，老爸看看自己今天锻炼了多久，还挺有成就感的。",
+    "storyClosing": "这大概就是我能做出来的最简单、最不容易按错，也最能让老年人在锻炼时看清楚的秒表了。",
     "name": "简体中文",
     "language": "语言",
     "auto": "自动检测",
@@ -376,6 +421,15 @@ const messages = {
     "updateFailed": "更新失败，请检查网络后重试。"
   },
   "ja": {
+    "storyTitle": "このストップウォッチができるまで",
+    "storyIntro": "いくらなんでもシンプルすぎるって？ 実はこれ、母のために作ったんです。",
+    "storyTrouble": "母は毎日、父のリハビリを手伝っています。運動の時間を計りたいだけなのに、機能が多くて、メニューの中にまたメニュー。タブレットでも数字が小さい。母はしょっちゅう押し間違えては、私に電話して家まで呼ぶんです。",
+    "storySimplify": "そこで、機能を削って、また削って。",
+    "storyFractions": "小数点以下の秒数？ 目が回るし、使いません。",
+    "storyHours": "時間の表示？ さすがに父も１時間を超える運動はきついです。",
+    "storyButtons": "最後に残ったのは、大きな数字とボタンが２つだけ。",
+    "storyToday": "今では毎日、母がこれで父のリハビリの時間を計っています。運動が終わって、今日はこれだけできたと数字でわかると、父もなかなか誇らしげです。",
+    "storyClosing": "年を重ねても運動しながら数字がよく見えて、押し間違えにくい。私に作れる一番シンプルなストップウォッチです。",
     "name": "日本語",
     "language": "言語",
     "auto": "自動",
@@ -401,6 +455,15 @@ const messages = {
     "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
   },
   "ko": {
+    "storyTitle": "이 스톱워치에 얽힌 이야기",
+    "storyIntro": "아무리 그래도 너무 단순한 거 아니냐고요? 사실 이건 우리 엄마를 위해 만든 거예요.",
+    "storyTrouble": "엄마는 매일 아빠의 재활 운동을 도와주세요. 운동 시간을 재고 싶을 뿐인데 기능은 너무 많고 메뉴 안에 또 메뉴가 있었어요. 태블릿에서도 숫자가 작아서 엄마는 엉뚱한 곳을 누르곤 하셨죠. 그때마다 저한테 전화해서 좀 와 달라고 하셨어요.",
+    "storySimplify": "그래서 기능을 하나씩 덜어 냈어요. 그러고도 더 덜어 냈죠.",
+    "storyFractions": "소수점 아래 숫자요? 눈만 어지럽고 쓸 일도 없어요.",
+    "storyHours": "시간 단위요? 한 시간 넘게 운동하는 건 아빠한테 무리예요.",
+    "storyButtons": "결국 커다란 숫자와 버튼 두 개만 남았어요.",
+    "storyToday": "이제 엄마는 매일 이걸로 아빠의 재활 운동 시간을 재세요. 운동을 마치고 오늘 얼마나 오래 했는지 보시면 아빠도 꽤 뿌듯해하세요.",
+    "storyClosing": "어르신들이 운동하면서도 숫자를 잘 볼 수 있고 버튼을 잘못 누를 일도 적은, 제가 만들 수 있는 가장 단순한 스톱워치예요.",
     "name": "한국어",
     "language": "언어",
     "auto": "자동",
@@ -426,6 +489,15 @@ const messages = {
     "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
   },
   "es": {
+    "storyTitle": "La historia de este cronómetro",
+    "storyIntro": "¿Te parece demasiado sencillo? Lo hice especialmente para mi mamá.",
+    "storyTrouble": "Todos los días, mamá ayuda a papá con sus ejercicios de rehabilitación. Solo quería medir cuánto tiempo hacía ejercicio, pero había tantas funciones y tantos menús dentro de otros menús que se equivocaba al pulsar. Hasta en la tableta los números eran pequeños. Y cada vez me llamaba para que fuera a ayudarla.",
+    "storySimplify": "Así que empecé a quitar funciones. Y luego quité unas cuantas más.",
+    "storyFractions": "¿Fracciones de segundo? Marean y no les hacen falta.",
+    "storyHours": "¿Horas? Más de una hora de ejercicio ya es demasiado para papá.",
+    "storyButtons": "Al final solo quedaron unos números bien grandes y dos botones.",
+    "storyToday": "Ahora mamá usa este cronómetro todos los días para medir el tiempo de los ejercicios de papá. Cuando termina, él mira cuánto tiempo ha aguantado y se siente muy orgulloso.",
+    "storyClosing": "Es el cronómetro más sencillo que he podido hacer para que a las personas mayores les resulte fácil acertar con el botón y leer los números mientras hacen ejercicio.",
     "name": "Español",
     "language": "Idioma",
     "auto": "Automático",
@@ -451,6 +523,15 @@ const messages = {
     "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
   },
   "pt": {
+    "storyTitle": "A história deste cronômetro",
+    "storyIntro": "Achou este cronômetro simples até demais? É que eu o fiz especialmente para a minha mãe.",
+    "storyTrouble": "Todo dia, minha mãe ajuda meu pai com os exercícios de reabilitação. Ela só queria marcar o tempo, mas eram tantas funções e tantos menus dentro de outros menus… Até no tablet os números eram pequenos. Ela vivia apertando o botão errado e me ligando para eu ir lá ajudar.",
+    "storySimplify": "Então fui tirando uma função aqui, outra ali. E depois tirei mais algumas.",
+    "storyFractions": "Frações de segundo? Só atrapalham a vista e eles nem usam.",
+    "storyHours": "Horas? Mais de uma hora de exercício já é demais para o meu pai.",
+    "storyButtons": "No fim, só sobraram números bem grandes e dois botões.",
+    "storyToday": "Agora minha mãe usa este cronômetro todos os dias para marcar o tempo dos exercícios do meu pai. Quando termina, ele olha quanto tempo conseguiu fazer e fica todo orgulhoso.",
+    "storyClosing": "É o cronômetro mais simples que consegui fazer para que as pessoas mais velhas enxerguem bem os números durante o exercício e não confundam os botões.",
     "name": "Português",
     "language": "Idioma",
     "auto": "Automático",
@@ -476,6 +557,15 @@ const messages = {
     "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
   },
   "fr": {
+    "storyTitle": "La petite histoire de ce chronomètre",
+    "storyIntro": "Vous le trouvez un peu trop simple, ce chronomètre ? Je l’ai fait tout spécialement pour ma mère.",
+    "storyTrouble": "Tous les jours, maman aide papa à faire ses exercices de rééducation. Elle voulait juste le chronométrer. Mais avec toutes ces fonctions et ces menus à tiroirs, elle se trompait souvent de bouton. Même sur la tablette, les chiffres étaient trop petits. Et à chaque fois, elle m’appelait pour que je passe l’aider.",
+    "storySimplify": "Alors j’ai enlevé des fonctions. Et puis j’en ai encore enlevé.",
+    "storyFractions": "Les fractions de seconde ? Ça fatigue les yeux et ils n’en ont pas besoin.",
+    "storyHours": "Les heures ? Plus d’une heure d’exercice, c’est beaucoup trop pour papa.",
+    "storyButtons": "À la fin, il ne restait que de gros chiffres et deux boutons.",
+    "storyToday": "Aujourd’hui, maman s’en sert tous les jours pour chronométrer les exercices de papa. Quand il a fini, il regarde combien de temps il a tenu. Il en est plutôt fier.",
+    "storyClosing": "C’est le chronomètre le plus simple que j’aie réussi à faire pour qu’en prenant de l’âge, on puisse encore bien lire les chiffres en plein exercice sans se tromper de bouton.",
     "name": "Français",
     "language": "Langue",
     "auto": "Automatique",
@@ -501,6 +591,15 @@ const messages = {
     "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
   },
   "de": {
+    "storyTitle": "Die Geschichte dieser Stoppuhr",
+    "storyIntro": "Sie finden diese Stoppuhr ein bisschen zu schlicht? Ich habe sie extra für meine Mutter gemacht.",
+    "storyTrouble": "Mama hilft Papa jeden Tag bei seinen Reha-Übungen. Sie wollte einfach nur die Zeit stoppen. Aber da waren so viele Funktionen und verschachtelte Menüs, und selbst auf dem Tablet waren die Zahlen zu klein. Immer wieder tippte Mama daneben und rief mich an, damit ich vorbeikomme.",
+    "storySimplify": "Also habe ich eine Funktion nach der anderen gestrichen. Und dann noch ein paar.",
+    "storyFractions": "Sekundenbruchteile? Davon flimmert es einem vor den Augen, und die beiden brauchen sie sowieso nicht.",
+    "storyHours": "Stunden? Mehr als eine Stunde Bewegung ist für Papa zu viel.",
+    "storyButtons": "Am Ende blieben nur große Zahlen und zwei Tasten übrig.",
+    "storyToday": "Jetzt stoppt Mama damit jeden Tag die Zeit bei Papas Übungen. Wenn er fertig ist, schaut er nach, wie lange er durchgehalten hat. Darauf ist er ziemlich stolz.",
+    "storyClosing": "Einfacher habe ich die Stoppuhr kaum hinbekommen. Die Tasten sind leicht zu unterscheiden und die Zahlen auch für ältere Augen beim Üben gut lesbar.",
     "name": "Deutsch",
     "language": "Sprache",
     "auto": "Automatisch",
@@ -526,6 +625,15 @@ const messages = {
     "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
   },
   "it": {
+    "storyTitle": "La storia di questo cronometro",
+    "storyIntro": "Ti sembra perfino troppo semplice? L’ho fatto apposta per mia mamma.",
+    "storyTrouble": "Ogni giorno la mamma aiuta papà con gli esercizi di riabilitazione. Voleva solo tenergli il tempo, ma tra mille funzioni e menu dentro altri menu finiva spesso per premere il tasto sbagliato. Anche sul tablet le cifre erano troppo piccole. E ogni volta mi telefonava per chiedermi di passare da loro.",
+    "storySimplify": "Così ho cominciato a togliere funzioni. E poi ne ho tolte ancora.",
+    "storyFractions": "Le frazioni di secondo? Fanno girare la testa e a loro non servono.",
+    "storyHours": "Le ore? Più di un’ora di esercizio è troppo per papà.",
+    "storyButtons": "Alla fine sono rimasti solo due pulsanti e dei bei numeri grandi.",
+    "storyToday": "Ora la mamma usa questo cronometro ogni giorno per tenere il tempo a papà. Quando finisce gli esercizi, lui guarda quanto ha resistito e ne va proprio fiero.",
+    "storyClosing": "È il cronometro più semplice che sono riuscito a fare per chi è avanti con gli anni, con pulsanti difficili da confondere e cifre ben leggibili anche durante gli esercizi.",
     "name": "Italiano",
     "language": "Lingua",
     "auto": "Automatica",
@@ -551,6 +659,15 @@ const messages = {
     "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
   },
   "ru": {
+    "storyTitle": "История этого секундомера",
+    "storyIntro": "Думаете, этот секундомер уж слишком прост? Я сделал его специально для мамы.",
+    "storyTrouble": "Мама каждый день помогает папе делать упражнения для восстановления. Ей всего-то нужно было засечь время. Но функций уйма, одно меню внутри другого, а цифры даже на планшете мелкие. Мама то и дело нажимала не туда, звонила мне и просила зайти помочь.",
+    "storySimplify": "Вот я и стал убирать одну функцию за другой. А потом убрал ещё несколько.",
+    "storyFractions": "Доли секунды? Только в глазах рябит, а им они ни к чему.",
+    "storyHours": "Часы? Больше часа упражнений папе уже не по силам.",
+    "storyButtons": "В итоге остались только крупные цифры и две кнопки.",
+    "storyToday": "Теперь мама каждый день засекает на этом секундомере время папиных упражнений. А папа в конце смотрит, сколько сегодня прозанимался, и очень собой гордится.",
+    "storyClosing": "Это самый простой секундомер, какой мне удалось сделать. Кнопки трудно перепутать, а пожилым людям хорошо видно цифры даже во время упражнений.",
     "name": "Русский",
     "language": "Язык",
     "auto": "Автоматически",
@@ -576,6 +693,15 @@ const messages = {
     "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
   },
   "tr": {
+    "storyTitle": "Bu kronometrenin hikâyesi",
+    "storyIntro": "Bu kronometre biraz fazla mı sade geldi? Onu özellikle annem için yaptım.",
+    "storyTrouble": "Annem her gün babama fizik tedavi egzersizlerinde yardım ediyor. Tek istediği süre tutmaktı. Ama o kadar çok özellik ve iç içe geçmiş menü vardı ki… Üstelik tablette bile rakamlar küçüktü. Annem sık sık yanlış yere basıp beni arar, gelip yardım etmemi isterdi.",
+    "storySimplify": "Ben de özellikleri birer birer çıkardım. Sonra birkaçını daha.",
+    "storyFractions": "Saniyenin kesirleri mi? Göz yoruyor, üstelik ikisine de lazım değil.",
+    "storyHours": "Saat mi? Bir saatten fazla egzersiz yapmak babama ağır geliyor.",
+    "storyButtons": "Sonunda geriye kocaman rakamlar ve iki düğme kaldı.",
+    "storyToday": "Şimdi annem her gün bu kronometreyle babamın egzersiz süresini tutuyor. Babam da bitirince o gün ne kadar egzersiz yaptığına bakıp kendisiyle gurur duyuyor.",
+    "storyClosing": "Yaşını almış insanların egzersiz yaparken bile rakamları rahatça görebilmesi ve düğmeleri karıştırmaması için yapabildiğim en sade kronometre bu.",
     "name": "Türkçe",
     "language": "Dil",
     "auto": "Otomatik",
@@ -601,6 +727,15 @@ const messages = {
     "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
   },
   "ar": {
+    "storyTitle": "حكاية ساعة الإيقاف هذه",
+    "storyIntro": "هل تبدو لك ساعة الإيقاف هذه أبسط من اللازم؟ صمّمتها خصيصًا لأمي.",
+    "storyTrouble": "تساعد أمي أبي كل يوم على أداء تمارين التأهيل. كل ما أرادته هو حساب الوقت، لكن الخيارات كثيرة والقوائم متداخلة، والأرقام صغيرة حتى على الجهاز اللوحي. كانت تضغط على الزر الخطأ مرارًا، ثم تتصل بي لأذهب وأساعدها.",
+    "storySimplify": "فبدأت أحذف ميزة تلو الأخرى، ثم حذفت المزيد.",
+    "storyFractions": "أجزاء الثانية؟ تُتعب العين ولا يحتاجان إليها.",
+    "storyHours": "والساعات؟ أكثر من ساعة من التمارين أمر شاق على أبي.",
+    "storyButtons": "في النهاية لم يبقَ سوى أرقام كبيرة وزرّين.",
+    "storyToday": "الآن تستخدم أمي هذه الساعة كل يوم لحساب مدة تمارين أبي. وعندما ينتهي، ينظر إلى الوقت الذي أمضاه في التمرين ذلك اليوم ويشعر بالفخر بما أنجزه.",
+    "storyClosing": "هذه أبسط ساعة إيقاف استطعت تصميمها حتى يسهل على كبار السن تمييز الزرّين وقراءة الأرقام بوضوح أثناء التمرين.",
     "name": "العربية",
     "language": "اللغة",
     "auto": "تلقائي",
@@ -626,6 +761,15 @@ const messages = {
     "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
   },
   "hi": {
+    "storyTitle": "इस स्टॉपवॉच की कहानी",
+    "storyIntro": "आपको भी लगा कि ये स्टॉपवॉच कुछ ज़्यादा ही सादी है? इसे मैंने ख़ास तौर पर अपनी माँ के लिए बनाया है।",
+    "storyTrouble": "माँ रोज़ पापा को फ़िज़ियोथेरेपी की कसरतें करवाती हैं। उन्हें बस समय देखना था। लेकिन इतने सारे फ़ीचर, मेन्यू के अंदर और मेन्यू, और टैबलेट पर भी इतने छोटे अंक! माँ से अक्सर ग़लत बटन दब जाता था। फिर वो मुझे फ़ोन करके मदद के लिए बुलाती थीं।",
+    "storySimplify": "तो मैंने एक-एक करके फ़ीचर हटाए। फिर कुछ और हटा दिए।",
+    "storyFractions": "सेकंड के बाद दशमलव वाले अंक? आँखें चकरा जाती हैं और उन दोनों को इनकी ज़रूरत भी नहीं है।",
+    "storyHours": "घंटे? एक घंटे से ज़्यादा कसरत करना पापा के लिए मुश्किल है।",
+    "storyButtons": "आख़िर में बचे सिर्फ़ बड़े-बड़े अंक और दो बटन।",
+    "storyToday": "अब माँ रोज़ इसी स्टॉपवॉच से पापा की कसरत का समय नापती हैं। कसरत के बाद पापा देखते हैं कि आज उन्होंने कितनी देर तक कसरत की। उन्हें ख़ुद पर बड़ा गर्व होता है।",
+    "storyClosing": "मैंने इस स्टॉपवॉच को जितना हो सका उतना आसान रखा है, ताकि बुज़ुर्गों से ग़लत बटन न दबे और कसरत करते हुए भी अंक साफ़ दिखाई दें।",
     "name": "हिन्दी",
     "language": "भाषा",
     "auto": "स्वचालित",
@@ -651,6 +795,15 @@ const messages = {
     "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
   },
   "bn": {
+    "storyTitle": "এই স্টপওয়াচের গল্প",
+    "storyIntro": "ভাবছেন, স্টপওয়াচটা একটু বেশিই সাদামাটা? এটা আমি বিশেষ করে আমার মায়ের জন্য বানিয়েছি।",
+    "storyTrouble": "মা রোজ বাবাকে ফিজিওথেরাপির ব্যায়াম করতে সাহায্য করেন। তিনি শুধু সময়টা মাপতে চেয়েছিলেন। কিন্তু এত সব ফিচার, মেনুর ভেতর আরও মেনু, আর ট্যাবলেটেও সংখ্যাগুলো এত ছোট! মা প্রায়ই ভুল বোতাম টিপে ফেলতেন। তারপর আমাকে ফোন করে ডেকে পাঠাতেন।",
+    "storySimplify": "তাই একে একে অনেক কিছু বাদ দিলাম। তারপর আরও কিছু বাদ দিলাম।",
+    "storyFractions": "সেকেন্ডের ভগ্নাংশ? চোখ ধাঁধিয়ে যায়, আর ওদের কাজেও লাগে না।",
+    "storyHours": "ঘণ্টা? এক ঘণ্টার বেশি ব্যায়াম করা বাবার পক্ষে বেশ কষ্টের।",
+    "storyButtons": "শেষে রইল শুধু বড় বড় সংখ্যা আর দুটো বোতাম।",
+    "storyToday": "এখন মা রোজ এই স্টপওয়াচে বাবার ব্যায়ামের সময় মাপেন। ব্যায়াম শেষে বাবা দেখেন আজ কতক্ষণ করতে পেরেছেন। নিজের ওপর বেশ গর্ব হয় তাঁর।",
+    "storyClosing": "বয়স্ক মানুষরা যাতে সহজে ঠিক বোতামটা টিপতে পারেন আর ব্যায়াম করতে করতেও সংখ্যাগুলো স্পষ্ট দেখতে পান, সে জন্য স্টপওয়াচটা যতটা পেরেছি সহজ রেখেছি।",
     "name": "বাংলা",
     "language": "ভাষা",
     "auto": "স্বয়ংক্রিয়",
@@ -676,6 +829,15 @@ const messages = {
     "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
   },
   "id": {
+    "storyTitle": "Cerita di balik stopwatch ini",
+    "storyIntro": "Menurut Anda stopwatch ini terlalu sederhana? Saya membuatnya khusus untuk Ibu.",
+    "storyTrouble": "Setiap hari Ibu membantu Ayah melakukan latihan rehabilitasi. Ibu hanya ingin mencatat waktunya. Tapi fiturnya banyak sekali, di dalam menu masih ada menu lagi, dan bahkan di tablet pun angkanya terlalu kecil. Ibu sering salah pencet, lalu menelepon saya untuk minta datang membantu.",
+    "storySimplify": "Jadi saya mulai mengurangi fiturnya. Lalu saya kurangi lagi.",
+    "storyFractions": "Pecahan detik? Bikin mata lelah dan mereka pun tak membutuhkannya.",
+    "storyHours": "Jam? Latihan lebih dari satu jam terlalu berat buat Ayah.",
+    "storyButtons": "Akhirnya tinggal angka yang besar-besar dan dua tombol.",
+    "storyToday": "Sekarang Ibu memakai stopwatch ini setiap hari untuk mengukur lama latihan Ayah. Setelah selesai, Ayah melihat berapa lama ia berhasil berlatih hari itu. Ia bangga sekali.",
+    "storyClosing": "Ini stopwatch paling sederhana yang bisa saya buat agar orang lanjut usia tidak mudah salah pencet dan bisa melihat angkanya dengan jelas sambil berlatih.",
     "name": "Bahasa Indonesia",
     "language": "Bahasa",
     "auto": "Otomatis",
@@ -701,6 +863,15 @@ const messages = {
     "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
   },
   "vi": {
+    "storyTitle": "Câu chuyện về chiếc đồng hồ bấm giờ này",
+    "storyIntro": "Bạn thấy chiếc đồng hồ này đơn giản quá mức phải không? Tôi làm riêng cho mẹ tôi đấy.",
+    "storyTrouble": "Ngày nào mẹ cũng giúp bố tập phục hồi chức năng. Mẹ chỉ muốn bấm giờ cho bố, mà nào là đủ thứ tính năng, nào là hết lớp menu này đến lớp menu khác. Ngay cả trên máy tính bảng, các con số vẫn quá nhỏ. Mẹ cứ bấm nhầm rồi lại gọi điện bảo tôi sang giúp.",
+    "storySimplify": "Thế là tôi bỏ bớt tính năng. Rồi lại bỏ bớt nữa.",
+    "storyFractions": "Phần lẻ của giây ư? Nhìn hoa cả mắt mà bố mẹ cũng chẳng dùng đến.",
+    "storyHours": "Còn giờ thì sao? Tập hơn một tiếng là quá sức với bố rồi.",
+    "storyButtons": "Cuối cùng chỉ còn lại những con số thật to và hai nút bấm.",
+    "storyToday": "Giờ đây, ngày nào mẹ cũng dùng chiếc đồng hồ này để bấm giờ cho bố tập. Tập xong, nhìn xem hôm nay mình tập được bao lâu, bố thấy tự hào lắm.",
+    "storyClosing": "Tôi đã làm chiếc đồng hồ này đơn giản hết mức có thể để người lớn tuổi ít bấm nhầm và vẫn nhìn rõ các con số ngay cả khi đang tập.",
     "name": "Tiếng Việt",
     "language": "Ngôn ngữ",
     "auto": "Tự động",
@@ -726,6 +897,15 @@ const messages = {
     "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
   },
   "th": {
+    "storyTitle": "เรื่องเล่าของนาฬิกาจับเวลาเรือนนี้",
+    "storyIntro": "คิดว่านาฬิกาจับเวลาเรือนนี้เรียบง่ายเกินไปหน่อยไหมครับ ผมตั้งใจทำให้แม่ใช้โดยเฉพาะเลยครับ",
+    "storyTrouble": "แม่ช่วยพ่อทำกายภาพบำบัดทุกวัน แม่แค่อยากจับเวลาให้พ่อ แต่ฟังก์ชันก็เยอะ เมนูก็ซ้อนกันหลายชั้น ขนาดใช้แท็บเล็ตตัวเลขก็ยังเล็กไป แม่เลยกดผิดบ่อย ๆ แล้วก็ต้องโทรตามผมไปช่วย",
+    "storySimplify": "ผมเลยตัดฟังก์ชันออกทีละอย่าง แล้วก็ตัดออกอีก",
+    "storyFractions": "เศษวินาทีเหรอครับ ดูแล้วตาลาย แถมพ่อกับแม่ก็ไม่ได้ใช้",
+    "storyHours": "แล้วชั่วโมงล่ะ แค่ออกกำลังกายเกินหนึ่งชั่วโมงพ่อก็ไม่ไหวแล้วครับ",
+    "storyButtons": "สุดท้ายก็เหลือแค่ตัวเลขใหญ่ ๆ กับปุ่มสองปุ่ม",
+    "storyToday": "ตอนนี้แม่ใช้นาฬิกาเรือนนี้จับเวลาให้พ่อทำกายภาพทุกวัน พอเสร็จแล้วพ่อก็จะดูว่าวันนี้ตัวเองทำได้นานแค่ไหน เห็นแล้วก็ภูมิใจไม่น้อยเลยครับ",
+    "storyClosing": "นี่คงเป็นนาฬิกาจับเวลาที่เรียบง่ายที่สุดเท่าที่ผมจะทำได้ เพื่อให้ผู้สูงอายุกดผิดได้ยากและมองเห็นตัวเลขชัดแม้ตอนกำลังออกกำลังกาย",
     "name": "ไทย",
     "language": "ภาษา",
     "auto": "อัตโนมัติ",
