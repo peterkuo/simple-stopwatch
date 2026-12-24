@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="webSimpleStopwatch — a two-button, large-digit offline stopwatch for phones, tablets and desktops.">
+  <meta name="description" content="Simple stopwatch — a two-button, large-digit offline stopwatch for phones, tablets and desktops.">
   <title>Simple stopwatch</title>
   <meta name="apple-mobile-web-app-title" content="Simple stopwatch">
   <meta name="application-name" content="Simple stopwatch">
@@ -55,7 +55,9 @@ header, .controls, form, label {
   justify-content: space-between;
 }
 header { padding-inline: clamp(20px, 4vw, 60px); }
+.version-line { white-space: nowrap; }
 #version { color: #a3a6a9; }
+.credit { color: #8c9094; }
 small { font-size: clamp(.88rem, 1.8vmin, 1.08rem); font-weight: 500; }
 #help, #close {
   display: grid;
@@ -157,7 +159,7 @@ small { font-size: clamp(.88rem, 1.8vmin, 1.08rem); font-weight: 500; }
 /* On wide phones, use the space between the two header items. */
 @container (aspect-ratio > 2.2) and (min-width: 660px) and (max-height: 410px) {
   .display {
-    width: min(182cqh, 100cqw - 174px);
+    width: min(182cqh, 100cqw - 312px);
     margin-top: -9cqh;
   }
 }
@@ -204,6 +206,7 @@ h3 + p { margin-top: .25em; }
 .story p { margin-block: .85em; }
 .story h3 { font-size: 1.25rem; }
 footer { border-top: 1px solid #46494c; color: #c3c6c8; font-size: 1rem; }
+footer a { display: flex; align-items: center; min-height: 44px; width: fit-content; max-width: 100%; }
 pre { white-space: pre-wrap; font-size: .9rem; }
 
 /* Keep the release chooser inside Help. Allow long labels and large text. */
@@ -229,7 +232,7 @@ pre { white-space: pre-wrap; font-size: .9rem; }
 <body>
   <main dir="ltr">
     <header>
-      <small id="version"></small>
+      <span class="version-line" dir="ltr"><small id="version"></small> <small class="credit">by TaiOne</small></span>
       <button id="help" aria-label="Help" aria-haspopup="dialog"><span>?</span></button>
     </header>
     <div class="face">
@@ -309,10 +312,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
+      <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v012';
+const RELEASE = 'v013';
 </script>
 <script>
 'use strict';
@@ -1151,6 +1155,27 @@ for (const [code, labels] of Object.entries({
     "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
   }
 })) Object.assign(messages[code],labels);
+
+for (const [code, labels] of Object.entries({
+  "en": { "moreApps": "More apps by TaiOne ↗", "moreAppsLabel": "More apps by TaiOne (opens in a new tab)" },
+  "zh-TW": { "moreApps": "查看 TaiOne 的其他應用程式 ↗", "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開新分頁）" },
+  "zh-CN": { "moreApps": "查看 TaiOne 的其他应用 ↗", "moreAppsLabel": "查看 TaiOne 的其他应用（在新标签页中打开）" },
+  "ja": { "moreApps": "TaiOne の他のアプリを見る ↗", "moreAppsLabel": "TaiOne の他のアプリを見る（新しいタブで開く）" },
+  "ko": { "moreApps": "TaiOne의 다른 앱 보기 ↗", "moreAppsLabel": "TaiOne의 다른 앱 보기 (새 탭에서 열기)" },
+  "es": { "moreApps": "Más aplicaciones de TaiOne ↗", "moreAppsLabel": "Más aplicaciones de TaiOne (se abre en una pestaña nueva)" },
+  "pt": { "moreApps": "Mais aplicativos de TaiOne ↗", "moreAppsLabel": "Mais aplicativos de TaiOne (abre em uma nova aba)" },
+  "fr": { "moreApps": "Autres applications de TaiOne ↗", "moreAppsLabel": "Autres applications de TaiOne (s’ouvre dans un nouvel onglet)" },
+  "de": { "moreApps": "Weitere Apps von TaiOne ↗", "moreAppsLabel": "Weitere Apps von TaiOne (öffnet in einem neuen Tab)" },
+  "it": { "moreApps": "Altre app di TaiOne ↗", "moreAppsLabel": "Altre app di TaiOne (si apre in una nuova scheda)" },
+  "ru": { "moreApps": "Другие приложения от TaiOne ↗", "moreAppsLabel": "Другие приложения от TaiOne (откроется в новой вкладке)" },
+  "tr": { "moreApps": "TaiOne’ın diğer uygulamaları ↗", "moreAppsLabel": "TaiOne’ın diğer uygulamaları (yeni sekmede açılır)" },
+  "ar": { "moreApps": "تطبيقات أخرى من TaiOne ↗", "moreAppsLabel": "تطبيقات أخرى من TaiOne (يفتح في علامة تبويب جديدة)" },
+  "hi": { "moreApps": "TaiOne के अन्य ऐप देखें ↗", "moreAppsLabel": "TaiOne के अन्य ऐप देखें (नए टैब में खुलेगा)" },
+  "bn": { "moreApps": "TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗", "moreAppsLabel": "TaiOne-এর অন্যান্য অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)" },
+  "id": { "moreApps": "Aplikasi lain dari TaiOne ↗", "moreAppsLabel": "Aplikasi lain dari TaiOne (terbuka di tab baru)" },
+  "vi": { "moreApps": "Xem thêm ứng dụng của TaiOne ↗", "moreAppsLabel": "Xem thêm ứng dụng của TaiOne (mở trong thẻ mới)" },
+  "th": { "moreApps": "ดูแอปอื่นของ TaiOne ↗", "moreAppsLabel": "ดูแอปอื่นของ TaiOne (เปิดในแท็บใหม่)" }
+})) Object.assign(messages[code],labels);
 </script>
 <script>
 // Generated by tools/home.mjs from tools/directory-names.json.
@@ -1246,6 +1271,7 @@ if (typeof document !== 'undefined') {
     language.options[0].textContent = t.auto;
     language.value = choice || 'auto';
     for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
+    el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
     for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
     render();
   }

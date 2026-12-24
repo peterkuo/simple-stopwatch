@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="webSimpleStopwatch — a two-button, large-digit offline stopwatch for phones, tablets and desktops.">
+  <meta name="description" content="Simple stopwatch — a two-button, large-digit offline stopwatch for phones, tablets and desktops.">
   <title>Simple stopwatch</title>
   <meta name="apple-mobile-web-app-title" content="Simple stopwatch">
   <meta name="application-name" content="Simple stopwatch">
@@ -46,7 +46,7 @@
 <body>
   <main dir="ltr">
     <header>
-      <small id="version"></small>
+      <span class="version-line" dir="ltr"><small id="version"></small> <small class="credit">by TaiOne</small></span>
       <button id="help" aria-label="Help" aria-haspopup="dialog"><span>?</span></button>
     </header>
     <div class="face">
@@ -126,6 +126,7 @@
     <footer>
       <p data-text="author"></p>
       <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
     </footer>
   </dialog>
 </body>

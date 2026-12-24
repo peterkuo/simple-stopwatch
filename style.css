@@ -42,7 +42,9 @@ header, .controls, form, label {
   justify-content: space-between;
 }
 header { padding-inline: clamp(20px, 4vw, 60px); }
+.version-line { white-space: nowrap; }
 #version { color: #a3a6a9; }
+.credit { color: #8c9094; }
 small { font-size: clamp(.88rem, 1.8vmin, 1.08rem); font-weight: 500; }
 #help, #close {
   display: grid;
@@ -144,7 +146,7 @@ small { font-size: clamp(.88rem, 1.8vmin, 1.08rem); font-weight: 500; }
 /* On wide phones, use the space between the two header items. */
 @container (aspect-ratio > 2.2) and (min-width: 660px) and (max-height: 410px) {
   .display {
-    width: min(182cqh, 100cqw - 174px);
+    width: min(182cqh, 100cqw - 312px);
     margin-top: -9cqh;
   }
 }
@@ -191,6 +193,7 @@ h3 + p { margin-top: .25em; }
 .story p { margin-block: .85em; }
 .story h3 { font-size: 1.25rem; }
 footer { border-top: 1px solid #46494c; color: #c3c6c8; font-size: 1rem; }
+footer a { display: flex; align-items: center; min-height: 44px; width: fit-content; max-width: 100%; }
 pre { white-space: pre-wrap; font-size: .9rem; }
 
 /* Keep the release chooser inside Help. Allow long labels and large text. */

@@ -28,7 +28,9 @@ test('one portable file with same version and full license', () => {
   assert.equal(html,offlineHTML(),'Rebuild with node tools/offline.mjs');
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.ok(html.includes(read('version.js').trim()));
-  assert.doesNotMatch(html, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
+  const moreAppsTag = /<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps">[^<]*<\/a>/;
+  assert.match(html, moreAppsTag);
+  assert.doesNotMatch(html.replace(moreAppsTag, ''), /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
 });
@@ -296,4 +298,17 @@ test('Traditional Chinese stopwatch title, installation and offline name agree',
   assert.equal(manifest.short_name, name);
   assert.equal(JSON.parse(read('tools/directory-names.json'))['zh-TW'], name);
   for (const file of ['home-names.js','offline.html']) assert.ok(read(file).includes('"zh-TW": "'+name+'"'));
+});
+
+test('R042 attribution and footer webApps link appear in web and offline builds', () => {
+  for (const file of ['index.html', 'offline.html']) {
+    const html = read(file);
+    assert.match(html, /<span class="version-line" dir="ltr"><small id="version"><\/small> <small class="credit">by TaiOne<\/small><\/span>/);
+    assert.match(html, /<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps">[^<]+<\/a>/);
+    assert.doesNotMatch(html, /tabindex=/i);
+  }
+  for (const [lang, t] of Object.entries(messages)) {
+    assert.ok(t.moreApps.includes('TaiOne') && t.moreApps.includes('↗'), lang + ' moreApps');
+    assert.ok(t.moreAppsLabel.includes('TaiOne'), lang + ' moreAppsLabel');
+  }
 });

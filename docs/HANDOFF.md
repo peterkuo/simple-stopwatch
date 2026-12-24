@@ -1,5 +1,23 @@
 # webSimpleStopwatch 接手紀錄
 
+## v013 · 補齊 R042、寬橫向重疊修正與知識庫（2026-12-25）
+
+- 查核日：2026-12-25。依 `webapp-kit` 共通規範與 R042、知識庫規範完成修補，基準 `origin/main` `6230746`（v012）。本輪獲使用者授權本機存檔、推送發布至 GitHub Pages 並同步兩份清單（發布提交與線上驗收狀態見下方發布回報與最新 git log）。
+- **已完成**：
+  - R042：頁首版號旁加純文字 `by TaiOne`（`dir="ltr"`、不可點擊、無 `tabindex`、`#version` 僅留 `v013`）；「？」底部加 18 語 `#moreApps` 連結指向 `https://peterkuo.github.io/webApps/`（另開新分頁、`target="_blank" rel="noopener noreferrer"`、≥44px 觸控高度），離線單檔同步保留。
+  - 版面修補：寬橫向 `@container (aspect-ratio > 2.2) and (min-width: 660px) and (max-height: 410px)` 的 `.display` 保留寬度自 `100cqw - 174px` 調為 `100cqw - 312px`，解決 `812×375`／`844×390`／`932×400` 頁首 `v013 by TaiOne` 與讀數重疊（無頭 Edge 複驗淨距 ≥20px）。
+  - 文字與工具同步：`index.html` 的 `<meta name="description">` 將舊名 `webSimpleStopwatch` 改為 `Simple stopwatch`；`tools/history.mjs` 與 `tools/verify.mjs` 僅精確放行 R042 的 `#moreApps` 外連並補 R042 測試。
+  - 新增 `docs/KNOWLEDGE.md`（三層知識結構，壓縮整理本專案原則、關鍵決策與踩坑）。
+  - 已向共通規範立案提案 `R066`（事件 `#2738`）：將 R042 署名／18 語連結／離線與歷史白名單納入 `webapp-kit/template`，並補寬橫向不重疊檢查。
+  - 預編版號 `version.js` → `v013` 並執行 `node tools/offline.mjs` 重建 `offline.html`。
+- **怎麼測試**：
+  - 建置離線檔：`node tools/offline.mjs`
+  - 單元與靜態測試：`node --test tools/verify.mjs`（22/22 通過）與 `node --check *.js`
+  - 本機預覽：`node tools/preview.mjs 4198`
+  - 無頭 Edge CDP 驗收：17/17 通過（`1280×800`、`390×844`、`320×568`、`667×375`、`812×375`、`844×390`、`932×400`、`zh-TW`/`en`/`de`/`ar` RTL、`file://` 離線單檔；0 筆 `console.error`／`pageerror`／失敗請求；計時／暫停／重整還原／歸零／`99:59` 上限／損壞資料回退通過）。
+- **已知限制與實機待測**：iPhone／iPad Safari 與 Android 手機／平板 Chrome 實機未測（主畫面獨立視窗、安全區、鎖屏補算、螢幕常亮、頂端清晰度）；macOS 實體鍵盤 `⌘S` 與其餘 14 語系母語校對待測。
+- **下一步（待下次討論）**：R053 分享按鈕（建議放「？」頂端不增主頁按鈕）、R037 清單入口優先（`from=webApps`，需與 `webApps` 配合確認）、R034 說明重點粗體。
+
 ## v011 · 極簡碼表（R041，#476）
 
 - 依使用者指定將繁中名稱改為「極簡碼表」。以 tools/directory-names.json 同步分頁、預設安裝名稱及離線版，保留其他語系、原網址、儲存鍵和計時操作。公開清單另同步繁中說明及舊名搜尋。既有主畫面圖示可能保留原名。
