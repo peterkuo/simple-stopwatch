@@ -2,7 +2,15 @@
 
 // Only an explicit language URL gets its own canonical link.
 const canonical = document.querySelector('link[rel="canonical"]');
-const requested = matchLanguage(new URLSearchParams(location.search).get('lang'));
+const initialParams = new URLSearchParams(location.search);
+const fromDirectory = initialParams.get('from') === 'webApps';
+const requested = matchLanguage(initialParams.get('lang'));
+if (fromDirectory && location.protocol !== 'file:' && typeof history !== 'undefined' && history.replaceState) {
+  const cleanUrl = new URL(location.href);
+  cleanUrl.searchParams.delete('from');
+  cleanUrl.searchParams.delete('__launch');
+  history.replaceState(history.state, '', cleanUrl.href);
+}
 if (requested) {
   const home = canonical.href;
   canonical.href = home + '?lang=' + requested;
@@ -15,8 +23,8 @@ function canApplyUpdate() {
   return watch.since === null && watch.elapsed === 0;
 }
 
-const installedMode = navigator.standalone === true ||
-  (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches);
+const installedMode = !fromDirectory && (navigator.standalone === true ||
+  (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches));
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const button = document.getElementById('update');
   const status = document.getElementById('updateStatus');
@@ -37,7 +45,9 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const hint = document.querySelector('[data-text="browserUpdates"]');
   if (installedMode && hint) {
     hint.dataset.text = 'updates';
-    hint.textContent = messages[document.documentElement.lang].updates;
+    const text = messages[document.documentElement.lang].updates;
+    if (typeof setRichText === 'function') setRichText(hint, text);
+    else hint.textContent = text;
   }
   button.hidden = !installedMode;
   button.onclick = async () => {

@@ -35,6 +35,26 @@ function formatTime(ms) {
 
 if (typeof module !== 'undefined') module.exports = { restore, elapsedAt, transition, formatTime, LIMIT };
 
+function setRichText(node, text) {
+  if (!text || !text.includes('**')) {
+    node.textContent = text || '';
+    return;
+  }
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  const nodes = [];
+  for (const part of parts) {
+    if (!part) continue;
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      const strong = document.createElement('strong');
+      strong.textContent = part.slice(2, -2);
+      nodes.push(strong);
+    } else {
+      nodes.push(document.createTextNode(part));
+    }
+  }
+  node.replaceChildren(...nodes);
+}
+
 let watch;
 if (typeof document !== 'undefined') {
   const el = id => document.getElementById(id);
@@ -57,7 +77,7 @@ if (typeof document !== 'undefined') {
     language.value = choice || 'auto';
     for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
     el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
-    for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+    for (const node of document.querySelectorAll('[data-text]')) setRichText(node, t[node.dataset.text]);
     render();
   }
   language.onchange = () => {
@@ -74,7 +94,37 @@ if (typeof document !== 'undefined') {
     translate();
   };
   window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-  el('help').onclick = () => dialog.showModal();
+  el('help').onclick = () => {
+    const shareStatus = el('shareStatus');
+    if (shareStatus) shareStatus.textContent = '';
+    dialog.showModal();
+  };
+  const shareButton = el('share');
+  if (shareButton) {
+    shareButton.onclick = async () => {
+      const code = document.documentElement.lang;
+      const t = messages[code] || messages.en;
+      const status = el('shareStatus');
+      const url = 'https://peterkuo.github.io/simple-stopwatch/' + (choice ? '?lang=' + encodeURIComponent(choice) : '');
+      status.textContent = '';
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: document.title, url });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(url);
+          status.textContent = t.shareCopied;
+          return;
+        } catch {}
+      }
+      status.textContent = t.shareManual + ' ' + url;
+    };
+  }
 
   // Both numeral sets keep the same horizontal positions and stroke weight.
   const glyphs = [

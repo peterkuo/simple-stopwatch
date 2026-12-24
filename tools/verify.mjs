@@ -312,3 +312,77 @@ test('R042 attribution and footer webApps link appear in web and offline builds'
     assert.ok(t.moreAppsLabel.includes('TaiOne'), lang + ' moreAppsLabel');
   }
 });
+
+test('R053 share button stays at top of Help dialog, never on main screen', () => {
+  for (const file of ['index.html', 'offline.html']) {
+    const html = read(file);
+    const main = html.match(/<main\b[\s\S]*?<\/main>/)[0];
+    assert.doesNotMatch(main, /id="share"/);
+    assert.match(html, /<dialog\b[\s\S]*?<\/form>\s*<div class="share-box">[\s\S]*?id="share"[\s\S]*?id="language"/);
+  }
+  for (const [lang, t] of Object.entries(messages)) {
+    for (const key of ['share', 'shareCopied', 'shareManual']) assert.ok(t[key]?.trim(), lang + ' ' + key);
+  }
+});
+
+test('R034 Help explanations highlight key phrases with balanced bold markers', () => {
+  for (const [lang, t] of Object.entries(messages)) {
+    for (const key of ['usage', 'updates', 'downloadHelp', 'fixedVersion', 'installApple', 'installAndroid']) {
+      const value = t[key];
+      const count = (value.match(/\*\*/g) || []).length;
+      assert.ok(count >= 2 && count % 2 === 0, `${lang}.${key} bold count=${count}`);
+      assert.ok(!(value.startsWith('**') && value.endsWith('**') && count === 2), `${lang}.${key} whole paragraph bold`);
+    }
+  }
+});
+
+test('R037 from=webApps overrides standalone mode and uses browser cache', async () => {
+  const scope = 'https://example.org/app/';
+  const events = {}, state = { manual: 1, browser: 1 };
+  let online = 2;
+  const version = n => new Response("const RELEASE = 'v00" + n + "';");
+  const mode = key => key.split(':').at(-1);
+  const caches = {
+    open: async key => ({
+      match: async () => version(state[mode(key)]),
+      addAll: async () => { state[mode(key)] = online; }
+    }),
+    match: async (file, { cacheName }) => new Response('<head></head><script src="./app.js"></script>' + state[mode(cacheName)])
+  };
+  const self = { registration: { scope }, addEventListener(k, fn) { events[k] = fn; } };
+  runInNewContext(read('sw.js'), { self, caches, Request: class {}, Response, URL, setTimeout, clearTimeout,
+    fetch: async () => version(online) });
+  let result;
+  events.fetch({ request: { url: scope + '?lang=zh-TW&from=webApps', mode: 'navigate', method: 'GET' }, respondWith(p) { result = p; } });
+  const body = await (await result).text();
+  assert.match(body, /__assets=browser.*2$/);
+  assert.deepEqual(state, { manual: 1, browser: 2 });
+
+  // site.js strips from=webApps and forces browser mode even when navigator.standalone is true
+  const hint = { dataset: { text: 'browserUpdates' } };
+  const elements = { update: { hidden: false }, updateStatus: { dataset: {} }, language: { addEventListener() {} } };
+  let replacedUrl = null;
+  const canonical = { href: 'https://peterkuo.github.io/simple-stopwatch/' };
+  const loc = new URL('https://peterkuo.github.io/simple-stopwatch/?lang=zh-TW&from=webApps');
+  const scripts = [];
+  const doc = {
+    documentElement: { lang: 'zh-TW' },
+    getElementById: id => elements[id],
+    querySelector: q => q === 'link[rel="canonical"]' ? canonical : q === '[data-text="browserUpdates"]' ? hint : { open: false },
+    createElement: () => ({ dataset: {} }),
+    head: { appendChild(s) { scripts.push(s); } }
+  };
+  const active = { postMessage() {} };
+  runInNewContext(read('site.js'), {
+    document: doc,
+    navigator: { standalone: true, onLine: true, serviceWorker: { controller: active, register: async () => ({}), ready: Promise.resolve({ active }) } },
+    history: { state: null, replaceState(_s, _t, u) { replacedUrl = u; loc.href = u; } },
+    messages, RELEASE: 'v014', watch: { elapsed: 0, since: null },
+    matchLanguage: code => code === 'zh-TW' ? 'zh-TW' : null,
+    URL, URLSearchParams, location: loc
+  });
+  assert.equal(replacedUrl, 'https://peterkuo.github.io/simple-stopwatch/?lang=zh-TW');
+  assert.equal(elements.update.hidden, true);
+  assert.equal(hint.dataset.text, 'browserUpdates');
+  assert.equal(scripts.length, 1);
+});

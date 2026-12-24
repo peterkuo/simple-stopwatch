@@ -855,3 +855,82 @@ for (const [code, labels] of Object.entries({
   "vi": { "moreApps": "Xem thêm ứng dụng của TaiOne ↗", "moreAppsLabel": "Xem thêm ứng dụng của TaiOne (mở trong thẻ mới)" },
   "th": { "moreApps": "ดูแอปอื่นของ TaiOne ↗", "moreAppsLabel": "ดูแอปอื่นของ TaiOne (เปิดในแท็บใหม่)" }
 })) Object.assign(messages[code],labels);
+
+for (const [code, labels] of Object.entries({
+  "en": { "share": "Share this app", "shareCopied": "Link copied!", "shareManual": "Copy link:" },
+  "zh-TW": { "share": "分享這個碼表", "shareCopied": "已複製連結！", "shareManual": "請複製連結：" },
+  "zh-CN": { "share": "分享这个秒表", "shareCopied": "已复制链接！", "shareManual": "请复制链接：" },
+  "ja": { "share": "このアプリを共有", "shareCopied": "リンクをコピーしました", "shareManual": "リンクをコピー：" },
+  "ko": { "share": "이 앱 공유하기", "shareCopied": "링크가 복사되었습니다", "shareManual": "링크 복사:" },
+  "es": { "share": "Compartir esta app", "shareCopied": "¡Enlace copiado!", "shareManual": "Copia el enlace:" },
+  "pt": { "share": "Compartilhar este app", "shareCopied": "Link copiado!", "shareManual": "Copie o link:" },
+  "fr": { "share": "Partager cette app", "shareCopied": "Lien copié !", "shareManual": "Copiez le lien :" },
+  "de": { "share": "Diese App teilen", "shareCopied": "Link kopiert!", "shareManual": "Link kopieren:" },
+  "it": { "share": "Condividi questa app", "shareCopied": "Link copiato!", "shareManual": "Copia il link:" },
+  "ru": { "share": "Поделиться приложением", "shareCopied": "Ссылка скопирована!", "shareManual": "Скопируйте ссылку:" },
+  "tr": { "share": "Bu uygulamayı paylaş", "shareCopied": "Bağlantı kopyalandı!", "shareManual": "Bağlantıyı kopyalayın:" },
+  "ar": { "share": "مشاركة هذا التطبيق", "shareCopied": "تم نسخ الرابط!", "shareManual": "انسخ الرابط:" },
+  "hi": { "share": "इस ऐप को साझा करें", "shareCopied": "लिंक कॉपी हो गया!", "shareManual": "लिंक कॉपी करें:" },
+  "bn": { "share": "এই অ্যাপটি শেয়ার করুন", "shareCopied": "লিংক কপি হয়েছে!", "shareManual": "লিংক কপি করুন:" },
+  "id": { "share": "Bagikan aplikasi ini", "shareCopied": "Tautan disalin!", "shareManual": "Salin tautan:" },
+  "vi": { "share": "Chia sẻ ứng dụng này", "shareCopied": "Đã sao chép liên kết!", "shareManual": "Sao chép liên kết:" },
+  "th": { "share": "แชร์แอปนี้", "shareCopied": "คัดลอกลิงก์แล้ว!", "shareManual": "คัดลอกลิงก์:" }
+})) Object.assign(messages[code],labels);
+
+// R034: emphasize key actions and conditions in Help paragraphs across all 18 languages.
+for (const [code, labels] of Object.entries({
+  "en": {
+    "usage": "Minutes and seconds. **Pause before resetting.** Press **Start** to resume. Stops at **99:59**.",
+    "clock": "After screen lock or switching apps, the display catches up using the **device clock**. Changing that clock affects the result.",
+    "installApple": "In Safari, tap **Share → Add to Home Screen → Add**.",
+    "installAndroid": "In Chrome, open the **⋮** menu and choose **Install** or **Add to Home screen**. Follow the prompts.",
+    "browserUpdates": "Your browser **checks for updates** when you open this page.",
+    "downloadHelp": "Save the current version as an **offline HTML file**. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file **never updates itself**, even online. Download it again for a newer version."
+  },
+  "zh-TW": {
+    "usage": "左邊是分鐘，右邊是秒。**暫停後**，按「**開始**」接著計時，或按「**歸零**」清除。到 **99:59** 自動停止。",
+    "clock": "鎖定螢幕或切換 App 後，回來時會依**裝置時間**補算。調整系統時間會影響讀數。",
+    "installApple": "在 Safari 點「**分享**」→「**加入主畫面**」→「**加入**」。",
+    "installAndroid": "在 Chrome 點「**⋮**」，選擇「**安裝**」或「**加到主畫面**」，再依畫面提示操作。",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會**自動檢查並套用新版**。",
+    "downloadHelp": "另存目前版本為**離線 HTML**。下載**不會更新主畫面版**。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML **即使連網也不會自動更新**。想用新版時，請重新下載。"
+  },
+  "zh-CN": {
+    "usage": "左边是分钟，右边是秒。**暂停后**，按“**开始**”继续计时，或按“**归零**”清除。到 **99:59** 自动停止。",
+    "clock": "锁屏或切换应用后，返回时会按照**设备时间**补算。调整系统时间会影响读数。",
+    "installApple": "在 Safari 中点“**分享**”→“**添加到主屏幕**”→“**添加**”。",
+    "installAndroid": "在 Chrome 中点按“**⋮**”，选择“**安装**”或“**添加到主屏幕**”，再按提示操作。",
+    "browserUpdates": "浏览器每次打开时**自动检查并更新**。",
+    "downloadHelp": "将当前版本另存为**离线 HTML**。下载**不会更新已安装的应用**。更新后请重新下载。",
+    "fixedVersion": "离线 HTML **即使联网也不会自动更新**。想用新版时，请重新下载。"
+  },
+  "ja": {
+    "usage": "分と秒を表示します。**一時停止**してから**リセット**するか、**開始**を押して続けます。**99:59** で止まります。",
+    "clock": "画面ロックやアプリ切り替えの後は**端末の時計**で経過時間を再計算します。時刻の変更は計測に影響します。",
+    "installApple": "Safari で「**共有**」→「**ホーム画面に追加**」→「**追加**」。",
+    "installAndroid": "Chrome で「**⋮**」をタップし、「**インストール**」または「**ホーム画面に追加**」を選んで画面の指示に従います。",
+    "browserUpdates": "ブラウザでは開くたびに**自動で更新を確認**します。",
+    "downloadHelp": "現在の版を**オフライン用 HTML** として保存します。**インストール版は更新されません**。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルは**オンラインでも自動更新されません**。新版を使うには再度ダウンロードしてください。"
+  },
+  "ko": {
+    "usage": "분과 초를 표시합니다. **일시 정지**한 뒤 **시작**을 눌러 계속하거나 **초기화**하세요. **99:59**에 멈춥니다.",
+    "clock": "화면 잠금이나 앱 전환 후에는 **기기 시계**로 시간을 다시 계산합니다. 기기 시간을 바꾸면 기록에 영향을 줍니다.",
+    "installApple": "Safari에서 **공유 → 홈 화면에 추가 → 추가**를 탭하세요.",
+    "installAndroid": "Chrome에서 **⋮** 메뉴를 열고 **설치** 또는 **홈 화면에 추가**를 선택한 다음 화면 안내를 따르세요.",
+    "browserUpdates": "브라우저에서는 열 때마다 **자동으로 업데이트를 확인**합니다.",
+    "downloadHelp": "현재 버전을 **오프라인 HTML**로 저장합니다. **설치된 앱은 업데이트되지 않습니다.** 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 **자동으로 업데이트되지 않습니다.** 새 버전을 쓰려면 다시 다운로드하세요."
+  }
+})) Object.assign(messages[code],labels);
+
+for (const t of Object.values(messages)) {
+  if (!t.updates.includes('**')) t.updates = t.updates.replace(t.checkUpdate, '**' + t.checkUpdate + '**');
+  if (!t.usage.includes('**')) t.usage = t.usage.replace('99:59', '**99:59**');
+  if (!t.downloadHelp.includes('**')) t.downloadHelp = t.downloadHelp.replace('HTML', '**HTML**');
+  if (!t.fixedVersion.includes('**')) t.fixedVersion = t.fixedVersion.replace('HTML', '**HTML**');
+  if (!t.installApple.includes('**')) t.installApple = t.installApple.replace('Safari', '**Safari**');
+  if (!t.installAndroid.includes('**')) t.installAndroid = t.installAndroid.replace('Chrome', '**Chrome**');
+}

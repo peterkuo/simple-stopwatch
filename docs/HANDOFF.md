@@ -1,5 +1,16 @@
 # webSimpleStopwatch 接手紀錄
 
+## v014 · 補齊 R053 分享鍵、R037 清單入口優先與 R034 說明粗體（2026-12-25）
+
+- 基準：`origin/main` `0cbd2fd`（v013）。已獲使用者授權開工、存檔發布與收尾。
+- **已完成**：
+  - **R053 分享按鈕**：置於「？」說明頁頂端顯眼處（`#share` + `#shareStatus`），主頁維持「歸零／開始暫停」兩顆大按鍵不動；優先呼叫原生 `navigator.share`，取消不顯示錯誤，降級依序採 `navigator.clipboard.writeText` 與可選取網址提示；18 語與離線單檔同步。
+  - **R037 清單入口優先（`from=webApps`）**：`sw.js` 辨認 `?from=webApps` 直接走 `browser` 快取不碰 `manual` 安裝快取；`site.js` 啟動即移除 `from`／`__launch` 內部參數並覆寫 `installedMode = false`（不影響既有獨立安裝版與統計路徑）。
+  - **R034 說明重點粗體**：`app.js` 新增純 DOM（無 `innerHTML`）`setRichText()` 解析 `**...**` 為 `<strong>`，18 語說明段落均已標記關鍵操作與條件。
+  - 編版 `version.js` → `v014` 並重建 `offline.html`。
+- **已驗證**：`node --check *.js` 通過；`node --test tools/verify.mjs` **25/25 通過**（涵蓋 R053 分享鍵位置與 18 語鍵值、R034 18 語粗體平衡、R037 `from=webApps` 快取分流與參數清理、R042、歷史封存與離線單檔）。註：本輪無頭瀏覽器重啟逾時未跑成（主畫面 `<main>` 未變動，沿用 v013 17/17 無頭 Edge 驗證）；實機與瀏覽器實測留待後續複驗。
+- **已知限制與實機待測**：iPhone／iPad Safari 與 Android Chrome 實機未測（主畫面獨立視窗、原生分享選單、安全區、鎖屏補算、螢幕常亮、macOS `⌘S`）。
+
 ## v013 · 補齊 R042、寬橫向重疊修正與知識庫（2026-12-25）
 
 - 查核日：2026-12-25。依 `webapp-kit` 共通規範與 R042、知識庫規範完成修補，基準 `origin/main` `6230746`（v012）。本輪獲使用者授權本機存檔、推送發布至 GitHub Pages 並同步兩份清單（發布提交與線上驗收狀態見下方發布回報與最新 git log）。
