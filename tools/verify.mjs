@@ -192,9 +192,36 @@ test('restored timestamps survive missed callbacks and saturate at 99:59', () =>
 });
 
 test('invalid or missing storage falls back to an idle stopwatch', () => {
-  for (const value of [null, 'bad', '{}', '{"elapsed":-1,"since":null}', '{"elapsed":100,"since":"bad"}']) {
-    assert.deepEqual(restore(value), empty);
+  for (const value of [null, 'null', '[]', '"bad"', 'bad', '{}',
+      '{"schemaVersion":2,"elapsed":1000,"since":null}',
+      '{"schemaVersion":"1","elapsed":1000,"since":null}',
+      '{"elapsed":-1,"since":null}', '{"elapsed":100,"since":"bad"}']) {
+    assert.deepEqual(restore(value), empty, String(value));
   }
+  assert.deepEqual(restore('{"schemaVersion":1,"elapsed":42000,"since":null}'), { elapsed: 42000, since: null });
+  assert.deepEqual(restore('{"elapsed":42000,"since":null}'), { elapsed: 42000, since: null });
+});
+
+test('R2 spec: Open Graph, CSS tokens, reduced motion, escape banner and offline safety', () => {
+  const html = read('index.html');
+  const css = read('style.css');
+  const offline = read('offline.html');
+  for (const tag of ['og:type', 'og:title', 'og:description']) {
+    assert.match(html, new RegExp(`<meta property="${tag}" content="[^"]+">`));
+    assert.match(offline, new RegExp(`<meta property="${tag}" content="[^"]+">`));
+  }
+  assert.match(html, /<meta property="og:url" content="https:\/\/peterkuo\.github\.io\/simple-stopwatch\/">/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/peterkuo\.github\.io\/simple-stopwatch\/icons\/app-512\.png">/);
+  for (const token of ['--bg:', '--surface:', '--ink:', '--accent:', '--line:', '--radius:', '--tap-min:']) {
+    assert.ok(css.includes(token), 'missing token ' + token);
+  }
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(html, /id="errorBanner"[^>]*hidden/);
+  assert.match(offline, /id="errorBanner"[^>]*hidden/);
+  assert.match(read('app.js'), /window\.onerror\s*=/);
+  assert.match(read('app.js'), /unhandledrejection/);
+  assert.match(read('app.js'), /event\.key\s*===\s*'\?'/);
+  assert.match(read('app.js'), /schemaVersion:\s*SCHEMA_VERSION/);
 });
 
 test('the sitemap and alternate links cover the default page and all languages', () => {

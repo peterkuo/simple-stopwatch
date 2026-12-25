@@ -6,6 +6,9 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#000000">
   <meta name="description" content="Simple stopwatch — a two-button, large-digit offline stopwatch for phones, tablets and desktops.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Simple stopwatch">
+  <meta property="og:description" content="A two-button, large-digit offline stopwatch designed for easy reading and zero operating mistakes.">
   <title>Simple stopwatch</title>
   <meta name="apple-mobile-web-app-title" content="Simple stopwatch">
   <meta name="application-name" content="Simple stopwatch">
@@ -22,9 +25,21 @@
 :root {
   color-scheme: dark;
   font: 100%/1.5 system-ui, sans-serif;
-  color: #f8f9f7;
-  background: #000;
-  --mint: #70e5aa;
+  --bg: #000;
+  --surface: #1b1d1f;
+  --surface-2: #313436;
+  --ink: #f8f9f7;
+  --ink-muted: #c3c6c8;
+  --accent: #70e5aa;
+  --mint: var(--accent);
+  --danger: #ff7373;
+  --warn: #ffcb62;
+  --line: #46494c;
+  --radius: 12px;
+  --radius-lg: 24px;
+  --tap-min: 44px;
+  color: var(--ink);
+  background: var(--bg);
 }
 body, h2, h3 { margin: 0; }
 button, select, a { font: inherit; touch-action: manipulation; cursor: pointer; }
@@ -68,13 +83,18 @@ small { font-size: clamp(.88rem, 1.8vmin, 1.08rem); font-weight: 500; }
   font: 600 21px/1 Arial, sans-serif;
 }
 #help span {
-  color: #c3c6c8;
+  color: var(--ink-muted);
   border: 2px solid #888c90;
   border-radius: 50%;
   width: 1.52em;
   line-height: 1.34;
+  transition: color 120ms ease, border-color 120ms ease;
 }
-#help:active span, #close:active { color: var(--mint); }
+#help:active span, #close:active { color: var(--accent); border-color: var(--accent); }
+@media (hover: hover) {
+  #help:hover span { color: var(--ink); border-color: var(--ink-muted); }
+  #close:hover { color: var(--accent); }
+}
 .face {
   min-height: 0;
   container-type: size;
@@ -113,9 +133,10 @@ small { font-size: clamp(.88rem, 1.8vmin, 1.08rem); font-weight: 500; }
   font-weight: 700;
   line-height: 1.2;
   color: #101010;
-  background: var(--mint);
+  background: var(--accent);
   box-shadow: inset 0 2px 2px #ffffff50, inset 0 -3px 2px #0003;
   appearance: none;
+  transition: transform 90ms ease, filter 120ms ease, box-shadow 120ms ease;
 }
 .controls button::before {
   content: "";
@@ -131,7 +152,7 @@ small { font-size: clamp(.88rem, 1.8vmin, 1.08rem); font-weight: 500; }
   height: calc(.24 * var(--size));
   white-space: nowrap;
 }
-#reset { background: #ff7373; }
+#reset { background: var(--danger); }
 #reset::before { border-color: #8f4040; }
 #reset:disabled {
   color: #ddd;
@@ -139,13 +160,17 @@ small { font-size: clamp(.88rem, 1.8vmin, 1.08rem); font-weight: 500; }
   box-shadow: inset 0 2px 2px #ffffff20;
 }
 #reset:disabled::before { border-color: #593f42; }
-#toggle.running { background: #ffcb62; }
+#toggle.running { background: var(--warn); }
 #toggle.running::before { border-color: #79542b; }
 #toggle:disabled { background: #28292b; color: #b6b9bc; }
 #toggle:disabled::before { border-color: #343639; }
 #toggle:not(.running) .pause, #toggle.running .play { display: none; }
+@media (hover: hover) {
+  .controls button:enabled:hover { filter: brightness(1.06); }
+}
 .controls button:enabled:active {
-  filter: brightness(.86);
+  filter: brightness(.88);
+  transform: scale(.965);
   box-shadow: inset 0 4px 10px #0004;
 }
 .controls button:focus-visible { outline-offset: calc(.07 * var(--size)); }
@@ -174,60 +199,152 @@ dialog {
   max-height: 85vh;
   max-height: calc(90dvh - var(--clear-top) - env(safe-area-inset-bottom));
   padding: 0 1.4rem 1.2rem;
-  background: #1b1d1f;
-  border: 1px solid #46494c;
-  border-radius: 24px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
   overflow-wrap: anywhere;
   font-size: 1.06rem;
   overscroll-behavior: contain;
+  box-shadow: 0 20px 56px #000c;
 }
 dialog::backdrop { background: #000b; }
-form { position: sticky; top: 0; background: #1b1d1f; padding-block: .7rem; }
+form {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+  margin: 0 -1.4rem .9rem;
+  padding: .7rem 1.4rem;
+  border-bottom: 1px solid var(--line);
+}
 #close { font-size: 32px; flex-shrink: 0; }
 .share-box { margin: .2rem 0 1rem; }
 #share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
   width: 100%;
   min-height: 46px;
   padding: .7rem 1rem;
-  border-radius: 12px;
-  background: var(--mint);
+  border-radius: var(--radius);
+  background: var(--accent);
   color: #101010;
   font-weight: 700;
   text-align: center;
+  transition: transform 90ms ease, filter 120ms ease;
 }
-#share:active { filter: brightness(.88); }
-#shareStatus:not(:empty) {
+#share svg { flex-shrink: 0; }
+#share:active { filter: brightness(.88); transform: scale(.985); }
+#shareStatus:empty { display: none; }
+#shareStatus[data-kind="toast"] {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+  z-index: 20;
+  max-width: calc(100vw - 32px);
+  padding: .58rem 1.15rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #101010;
+  font-size: .96rem;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 10px 28px #000a;
+  transform: translate(-50%, 8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+#shareStatus[data-kind="toast"][data-show="1"] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+#shareStatus[data-kind="manual"] {
   display: block;
-  margin-top: .45rem;
-  color: var(--mint);
+  margin-top: .5rem;
+  padding: .55rem .75rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--accent);
   font-size: .95rem;
   user-select: text;
   -webkit-user-select: text;
 }
 label { flex-wrap: wrap; gap: .5rem; }
 select, #update, #offline {
-  background: #313436;
-  border-radius: 12px;
-  padding: .7rem;
+  min-height: var(--tap-min);
+  background: var(--surface-2);
+  color: var(--ink);
+  border-radius: var(--radius);
+  padding: .65rem .85rem;
   max-width: 100%;
-  border: 1px solid #555;
+  border: 1px solid #5a5e62;
+  transition: filter 120ms ease, border-color 120ms ease;
 }
 #update, #offline { width: 100%; text-align: center; }
-#offline { display: block; margin-top: 1rem; }
-a, #updateStatus { color: var(--mint); }
+#offline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem .55rem;
+  margin-top: 1rem;
+  text-decoration: none;
+  font-weight: 600;
+}
+#offline small { color: var(--ink-muted); font-weight: 500; }
+@media (hover: hover) {
+  #share:hover { filter: brightness(1.06); }
+  select:hover, #update:hover, #offline:hover { border-color: var(--accent); }
+}
+#update:active, #offline:active { filter: brightness(.88); }
+a, #updateStatus { color: var(--accent); }
+#updateStatus:not(:empty) { display: block; margin-top: .45rem; font-size: .95rem; }
 p { margin: .8em 0 1.2em; }
 h3 + p { margin-top: .25em; }
 .story {
-  border-top: 1px solid #46494c;
+  border-top: 1px solid var(--line);
   padding-top: 1.2rem;
   line-height: 1.65;
   text-wrap: pretty;
 }
 .story p { margin-block: .85em; }
 .story h3 { font-size: 1.25rem; }
-footer { border-top: 1px solid #46494c; color: #c3c6c8; font-size: 1rem; }
-footer a { display: flex; align-items: center; min-height: 44px; width: fit-content; max-width: 100%; }
+footer { border-top: 1px solid var(--line); color: var(--ink-muted); font-size: 1rem; }
+footer a, footer summary { display: flex; align-items: center; min-height: var(--tap-min); width: fit-content; max-width: 100%; }
+footer summary { cursor: pointer; }
 pre { white-space: pre-wrap; font-size: .9rem; }
+.error-banner {
+  position: fixed;
+  inset-inline: 16px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  z-index: 40;
+  max-width: 30rem;
+  margin-inline: auto;
+  padding: .85rem 1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--danger);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 12px 32px #000c;
+}
+.error-banner[hidden] { display: none; }
+.error-banner p { margin: 0 0 .65rem; font-size: .96rem; line-height: 1.45; }
+.error-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.error-actions button {
+  flex: 1 1 auto;
+  min-height: var(--tap-min);
+  padding: .5rem .9rem;
+  border-radius: var(--radius);
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+#errorReset { border-color: var(--danger); color: var(--danger); }
 
 /* Keep the release chooser inside Help. Allow long labels and large text. */
 #versions, #versions * { box-sizing:border-box }
@@ -247,6 +364,14 @@ pre { white-space: pre-wrap; font-size: .9rem; }
 #versions [hidden] { display:none }
 #versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
 #pastVersions a:active { opacity:.72 }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -294,8 +419,14 @@ pre { white-space: pre-wrap; font-size: .9rem; }
       <button id="close" aria-label="Close">×</button>
     </form>
     <div class="share-box">
-      <button id="share" type="button" data-text="share">Share this app</button>
-      <span id="shareStatus" role="status"></span>
+      <button id="share" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+          <path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"/>
+        </svg>
+        <span data-text="share">Share this app</span>
+      </button>
+      <span id="shareStatus" role="status" aria-live="polite"></span>
     </div>
     <label><span data-text="language">Language</span>
       <select id="language" aria-label="Language"></select>
@@ -339,8 +470,15 @@ SOFTWARE.</pre></details>
       <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
     </footer>
   </dialog>
+  <aside id="errorBanner" class="error-banner" role="alert" hidden>
+    <p data-text="errorNotice">Something went wrong.</p>
+    <div class="error-actions">
+      <button id="errorReset" type="button" data-text="errorReset">Reset &amp; reload</button>
+      <button id="errorReload" type="button" data-text="errorReload">Reload</button>
+    </div>
+  </aside>
 <script>
-const RELEASE = 'v014';
+const RELEASE = 'v015';
 </script>
 <script>
 'use strict';
@@ -1279,6 +1417,27 @@ for (const t of Object.values(messages)) {
   if (!t.installApple.includes('**')) t.installApple = t.installApple.replace('Safari', '**Safari**');
   if (!t.installAndroid.includes('**')) t.installAndroid = t.installAndroid.replace('Chrome', '**Chrome**');
 }
+
+for (const [code, labels] of Object.entries({
+  "en": { "errorNotice": "Something went wrong. You can reload or reset saved data.", "errorReload": "Reload", "errorReset": "Reset & reload" },
+  "zh-TW": { "errorNotice": "發生未預期的錯誤。可以重新載入，或重設本機設定後再試。", "errorReload": "重新載入", "errorReset": "重設並重新載入" },
+  "zh-CN": { "errorNotice": "发生了意外错误。可以重新加载，或重置本地设置后再试。", "errorReload": "重新加载", "errorReset": "重置并重新加载" },
+  "ja": { "errorNotice": "予期しないエラーが発生しました。再読み込みか設定リセットをお試しください。", "errorReload": "再読み込み", "errorReset": "リセットして再読み込み" },
+  "ko": { "errorNotice": "예기치 않은 오류가 발생했습니다. 새로고침하거나 저장된 설정을 초기화해 보세요.", "errorReload": "새로고침", "errorReset": "초기화 후 새로고침" },
+  "es": { "errorNotice": "Ocurrió un error inesperado. Puedes recargar o restablecer los datos.", "errorReload": "Recargar", "errorReset": "Restablecer y recargar" },
+  "pt": { "errorNotice": "Algo deu errado. Você pode recarregar ou redefinir os dados.", "errorReload": "Recarregar", "errorReset": "Redefinir e recarregar" },
+  "fr": { "errorNotice": "Une erreur est survenue. Vous pouvez recharger ou réinitialiser les données.", "errorReload": "Recharger", "errorReset": "Réinitialiser" },
+  "de": { "errorNotice": "Etwas ist schiefgelaufen. Seite neu laden oder Daten zurücksetzen.", "errorReload": "Neu laden", "errorReset": "Zurücksetzen & neu laden" },
+  "it": { "errorNotice": "Si è verificato un errore. Ricarica la pagina o reimposta i dati.", "errorReload": "Ricarica", "errorReset": "Reimposta e ricarica" },
+  "ru": { "errorNotice": "Произошла ошибка. Перезагрузите страницу или сбросьте настройки.", "errorReload": "Перезагрузить", "errorReset": "Сбросить и перезагрузить" },
+  "tr": { "errorNotice": "Bir hata oluştu. Yenileyebilir veya kayıtlı verileri sıfırlayabilirsiniz.", "errorReload": "Yenile", "errorReset": "Sıfırla ve yenile" },
+  "ar": { "errorNotice": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة تعيين البيانات.", "errorReload": "إعادة التحميل", "errorReset": "إعادة تعيين وتحميل" },
+  "hi": { "errorNotice": "कुछ गलत हो गया। आप पुनः लोड कर सकते हैं या सहेजा गया डेटा रीसेट कर सकते हैं।", "errorReload": "पुनः लोड करें", "errorReset": "रीसेट और पुनः लोड" },
+  "bn": { "errorNotice": "একটি ত্রুটি ঘটেছে। পুনরায় লোড করুন অথবা সংরক্ষিত ডেটা রিসেট করুন।", "errorReload": "পুনরায় লোড", "errorReset": "রিসেট ও লোড" },
+  "id": { "errorNotice": "Terjadi kesalahan. Muat ulang halaman atau atur ulang data tersimpan.", "errorReload": "Muat ulang", "errorReset": "Atur ulang & muat ulang" },
+  "vi": { "errorNotice": "Đã xảy ra lỗi. Bạn có thể tải lại hoặc đặt lại dữ liệu đã lưu.", "errorReload": "Tải lại", "errorReset": "Đặt lại & tải lại" },
+  "th": { "errorNotice": "เกิดข้อผิดพลาด คุณสามารถโหลดใหม่หรือรีเซ็ตข้อมูลที่บันทึกไว้ได้", "errorReload": "โหลดใหม่", "errorReset": "รีเซ็ตและโหลดใหม่" }
+})) Object.assign(messages[code], labels);
 </script>
 <script>
 // Generated by tools/home.mjs from tools/directory-names.json.
@@ -1319,11 +1478,17 @@ function updateInstallName(code) {
 'use strict';
 
 const LIMIT = 5999000;
+const SCHEMA_VERSION = 1;
 
 function restore(raw) {
   if (!raw) return { elapsed: 0, since: null };
   try {
-    const { elapsed, since } = JSON.parse(raw);
+    const data = JSON.parse(raw);
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return { elapsed: 0, since: null };
+    if (data.schemaVersion !== undefined && data.schemaVersion !== SCHEMA_VERSION) {
+      return { elapsed: 0, since: null };
+    }
+    const { elapsed, since } = data;
     if (Number.isSafeInteger(elapsed) && elapsed >= 0 && elapsed <= LIMIT &&
         (since === null || (Number.isSafeInteger(since) && since >= 0))) {
       return { elapsed, since };
@@ -1351,7 +1516,7 @@ function formatTime(ms) {
   return pair(Math.floor(seconds / 60)) + ':' + pair(seconds % 60);
 }
 
-if (typeof module !== 'undefined') module.exports = { restore, elapsedAt, transition, formatTime, LIMIT };
+if (typeof module !== 'undefined') module.exports = { restore, elapsedAt, transition, formatTime, LIMIT, SCHEMA_VERSION };
 
 function setRichText(node, text) {
   if (!text || !text.includes('**')) {
@@ -1379,8 +1544,75 @@ if (typeof document !== 'undefined') {
   const storageKey = 'webSimpleStopwatch.language';
   const language = el('language');
   const dialog = document.querySelector('dialog');
+  const shareStatus = el('shareStatus');
+  const errorBanner = el('errorBanner');
+  let shareTimer;
+  let shareClearTimer;
   let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
   try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+  function clearShareStatus() {
+    clearTimeout(shareTimer);
+    clearTimeout(shareClearTimer);
+    if (!shareStatus) return;
+    shareStatus.removeAttribute('data-show');
+    shareStatus.removeAttribute('data-kind');
+    shareStatus.textContent = '';
+  }
+  function showShareToast(text) {
+    if (!shareStatus) return;
+    clearTimeout(shareTimer);
+    clearTimeout(shareClearTimer);
+    shareStatus.dataset.kind = 'toast';
+    shareStatus.textContent = text;
+    void shareStatus.offsetWidth;
+    shareStatus.dataset.show = '1';
+    shareTimer = setTimeout(() => {
+      shareStatus.removeAttribute('data-show');
+      shareClearTimer = setTimeout(() => {
+        if (!shareStatus.hasAttribute('data-show') && shareStatus.dataset.kind === 'toast') {
+          shareStatus.removeAttribute('data-kind');
+          shareStatus.textContent = '';
+        }
+      }, 220);
+    }, 1800);
+  }
+  function showShareManual(text) {
+    if (!shareStatus) return;
+    clearTimeout(shareTimer);
+    clearTimeout(shareClearTimer);
+    shareStatus.removeAttribute('data-show');
+    shareStatus.dataset.kind = 'manual';
+    shareStatus.textContent = text;
+  }
+  function showErrorEscape(err) {
+    const msg = typeof err === 'string' ? err : err?.message || '';
+    if (!msg || msg === 'Script error.' || /ResizeObserver loop/i.test(msg)) return;
+    if (!errorBanner) return;
+    if (dialog.open) dialog.close();
+    errorBanner.hidden = false;
+  }
+  const previousOnError = window.onerror;
+  window.onerror = (message, source, lineno, colno, error) => {
+    if (typeof previousOnError === 'function') previousOnError(message, source, lineno, colno, error);
+    if (source && location.protocol !== 'file:' && !source.startsWith(location.origin)) return false;
+    showErrorEscape(error || message);
+    return false;
+  };
+  window.addEventListener('error', event => {
+    if (event.filename && location.protocol !== 'file:' && !event.filename.startsWith(location.origin)) return;
+    if (event.error || event.message) showErrorEscape(event.error || event.message);
+  });
+  window.addEventListener('unhandledrejection', event => {
+    if (event.reason) showErrorEscape(event.reason);
+  });
+  const errorReload = el('errorReload');
+  if (errorReload) errorReload.onclick = () => location.assign(location.href);
+  const errorReset = el('errorReset');
+  if (errorReset) errorReset.onclick = () => {
+    try { localStorage.removeItem(key); } catch {}
+    try { localStorage.removeItem(storageKey); } catch {}
+    location.assign(location.href);
+  };
   el('version').textContent = RELEASE;
   language.add(new Option('', 'auto'));
   for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
@@ -1412,19 +1644,19 @@ if (typeof document !== 'undefined') {
     translate();
   };
   window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-  el('help').onclick = () => {
-    const shareStatus = el('shareStatus');
-    if (shareStatus) shareStatus.textContent = '';
+  function openHelp() {
+    clearShareStatus();
     dialog.showModal();
-  };
+  }
+  el('help').onclick = openHelp;
+  dialog.addEventListener('close', clearShareStatus);
   const shareButton = el('share');
   if (shareButton) {
     shareButton.onclick = async () => {
       const code = document.documentElement.lang;
       const t = messages[code] || messages.en;
-      const status = el('shareStatus');
       const url = 'https://peterkuo.github.io/simple-stopwatch/' + (choice ? '?lang=' + encodeURIComponent(choice) : '');
-      status.textContent = '';
+      clearShareStatus();
       if (navigator.share) {
         try {
           await navigator.share({ title: document.title, url });
@@ -1436,11 +1668,11 @@ if (typeof document !== 'undefined') {
       if (navigator.clipboard?.writeText) {
         try {
           await navigator.clipboard.writeText(url);
-          status.textContent = t.shareCopied;
+          showShareToast(t.shareCopied);
           return;
         } catch {}
       }
-      status.textContent = t.shareManual + ' ' + url;
+      showShareManual(t.shareManual + ' ' + url);
     };
   }
 
@@ -1537,7 +1769,7 @@ if (typeof document !== 'undefined') {
     const next = transition(watch, action, now);
     if (next !== watch) {
       watch = next;
-      try { localStorage.setItem(key, JSON.stringify(watch)); } catch {}
+      try { localStorage.setItem(key, JSON.stringify({ schemaVersion: SCHEMA_VERSION, ...watch })); } catch {}
       render();
     }
     const ms = elapsedAt(watch, now);
@@ -1555,7 +1787,16 @@ if (typeof document !== 'undefined') {
   reset.onclick = () => operate('reset');
   window.addEventListener('keydown', event => {
     if (event.repeat && (event.key === 'Enter' || event.key === ' ') &&
-        (event.target === toggle || event.target === reset)) event.preventDefault();
+        (event.target === toggle || event.target === reset)) {
+      event.preventDefault();
+      return;
+    }
+    if (!event.defaultPrevented && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey &&
+        event.key === '?' && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || '')) {
+      event.preventDefault();
+      if (dialog.open) dialog.close();
+      else openHelp();
+    }
   });
   window.addEventListener('resize', render);
   window.addEventListener('pageshow', event => {

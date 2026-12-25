@@ -1,11 +1,17 @@
 'use strict';
 
 const LIMIT = 5999000;
+const SCHEMA_VERSION = 1;
 
 function restore(raw) {
   if (!raw) return { elapsed: 0, since: null };
   try {
-    const { elapsed, since } = JSON.parse(raw);
+    const data = JSON.parse(raw);
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return { elapsed: 0, since: null };
+    if (data.schemaVersion !== undefined && data.schemaVersion !== SCHEMA_VERSION) {
+      return { elapsed: 0, since: null };
+    }
+    const { elapsed, since } = data;
     if (Number.isSafeInteger(elapsed) && elapsed >= 0 && elapsed <= LIMIT &&
         (since === null || (Number.isSafeInteger(since) && since >= 0))) {
       return { elapsed, since };
@@ -33,7 +39,7 @@ function formatTime(ms) {
   return pair(Math.floor(seconds / 60)) + ':' + pair(seconds % 60);
 }
 
-if (typeof module !== 'undefined') module.exports = { restore, elapsedAt, transition, formatTime, LIMIT };
+if (typeof module !== 'undefined') module.exports = { restore, elapsedAt, transition, formatTime, LIMIT, SCHEMA_VERSION };
 
 function setRichText(node, text) {
   if (!text || !text.includes('**')) {
@@ -61,8 +67,75 @@ if (typeof document !== 'undefined') {
   const storageKey = 'webSimpleStopwatch.language';
   const language = el('language');
   const dialog = document.querySelector('dialog');
+  const shareStatus = el('shareStatus');
+  const errorBanner = el('errorBanner');
+  let shareTimer;
+  let shareClearTimer;
   let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
   try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+  function clearShareStatus() {
+    clearTimeout(shareTimer);
+    clearTimeout(shareClearTimer);
+    if (!shareStatus) return;
+    shareStatus.removeAttribute('data-show');
+    shareStatus.removeAttribute('data-kind');
+    shareStatus.textContent = '';
+  }
+  function showShareToast(text) {
+    if (!shareStatus) return;
+    clearTimeout(shareTimer);
+    clearTimeout(shareClearTimer);
+    shareStatus.dataset.kind = 'toast';
+    shareStatus.textContent = text;
+    void shareStatus.offsetWidth;
+    shareStatus.dataset.show = '1';
+    shareTimer = setTimeout(() => {
+      shareStatus.removeAttribute('data-show');
+      shareClearTimer = setTimeout(() => {
+        if (!shareStatus.hasAttribute('data-show') && shareStatus.dataset.kind === 'toast') {
+          shareStatus.removeAttribute('data-kind');
+          shareStatus.textContent = '';
+        }
+      }, 220);
+    }, 1800);
+  }
+  function showShareManual(text) {
+    if (!shareStatus) return;
+    clearTimeout(shareTimer);
+    clearTimeout(shareClearTimer);
+    shareStatus.removeAttribute('data-show');
+    shareStatus.dataset.kind = 'manual';
+    shareStatus.textContent = text;
+  }
+  function showErrorEscape(err) {
+    const msg = typeof err === 'string' ? err : err?.message || '';
+    if (!msg || msg === 'Script error.' || /ResizeObserver loop/i.test(msg)) return;
+    if (!errorBanner) return;
+    if (dialog.open) dialog.close();
+    errorBanner.hidden = false;
+  }
+  const previousOnError = window.onerror;
+  window.onerror = (message, source, lineno, colno, error) => {
+    if (typeof previousOnError === 'function') previousOnError(message, source, lineno, colno, error);
+    if (source && location.protocol !== 'file:' && !source.startsWith(location.origin)) return false;
+    showErrorEscape(error || message);
+    return false;
+  };
+  window.addEventListener('error', event => {
+    if (event.filename && location.protocol !== 'file:' && !event.filename.startsWith(location.origin)) return;
+    if (event.error || event.message) showErrorEscape(event.error || event.message);
+  });
+  window.addEventListener('unhandledrejection', event => {
+    if (event.reason) showErrorEscape(event.reason);
+  });
+  const errorReload = el('errorReload');
+  if (errorReload) errorReload.onclick = () => location.assign(location.href);
+  const errorReset = el('errorReset');
+  if (errorReset) errorReset.onclick = () => {
+    try { localStorage.removeItem(key); } catch {}
+    try { localStorage.removeItem(storageKey); } catch {}
+    location.assign(location.href);
+  };
   el('version').textContent = RELEASE;
   language.add(new Option('', 'auto'));
   for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
@@ -94,19 +167,19 @@ if (typeof document !== 'undefined') {
     translate();
   };
   window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-  el('help').onclick = () => {
-    const shareStatus = el('shareStatus');
-    if (shareStatus) shareStatus.textContent = '';
+  function openHelp() {
+    clearShareStatus();
     dialog.showModal();
-  };
+  }
+  el('help').onclick = openHelp;
+  dialog.addEventListener('close', clearShareStatus);
   const shareButton = el('share');
   if (shareButton) {
     shareButton.onclick = async () => {
       const code = document.documentElement.lang;
       const t = messages[code] || messages.en;
-      const status = el('shareStatus');
       const url = 'https://peterkuo.github.io/simple-stopwatch/' + (choice ? '?lang=' + encodeURIComponent(choice) : '');
-      status.textContent = '';
+      clearShareStatus();
       if (navigator.share) {
         try {
           await navigator.share({ title: document.title, url });
@@ -118,11 +191,11 @@ if (typeof document !== 'undefined') {
       if (navigator.clipboard?.writeText) {
         try {
           await navigator.clipboard.writeText(url);
-          status.textContent = t.shareCopied;
+          showShareToast(t.shareCopied);
           return;
         } catch {}
       }
-      status.textContent = t.shareManual + ' ' + url;
+      showShareManual(t.shareManual + ' ' + url);
     };
   }
 
@@ -219,7 +292,7 @@ if (typeof document !== 'undefined') {
     const next = transition(watch, action, now);
     if (next !== watch) {
       watch = next;
-      try { localStorage.setItem(key, JSON.stringify(watch)); } catch {}
+      try { localStorage.setItem(key, JSON.stringify({ schemaVersion: SCHEMA_VERSION, ...watch })); } catch {}
       render();
     }
     const ms = elapsedAt(watch, now);
@@ -237,7 +310,16 @@ if (typeof document !== 'undefined') {
   reset.onclick = () => operate('reset');
   window.addEventListener('keydown', event => {
     if (event.repeat && (event.key === 'Enter' || event.key === ' ') &&
-        (event.target === toggle || event.target === reset)) event.preventDefault();
+        (event.target === toggle || event.target === reset)) {
+      event.preventDefault();
+      return;
+    }
+    if (!event.defaultPrevented && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey &&
+        event.key === '?' && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || '')) {
+      event.preventDefault();
+      if (dialog.open) dialog.close();
+      else openHelp();
+    }
   });
   window.addEventListener('resize', render);
   window.addEventListener('pageshow', event => {

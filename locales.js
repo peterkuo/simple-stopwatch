@@ -934,3 +934,24 @@ for (const t of Object.values(messages)) {
   if (!t.installApple.includes('**')) t.installApple = t.installApple.replace('Safari', '**Safari**');
   if (!t.installAndroid.includes('**')) t.installAndroid = t.installAndroid.replace('Chrome', '**Chrome**');
 }
+
+for (const [code, labels] of Object.entries({
+  "en": { "errorNotice": "Something went wrong. You can reload or reset saved data.", "errorReload": "Reload", "errorReset": "Reset & reload" },
+  "zh-TW": { "errorNotice": "發生未預期的錯誤。可以重新載入，或重設本機設定後再試。", "errorReload": "重新載入", "errorReset": "重設並重新載入" },
+  "zh-CN": { "errorNotice": "发生了意外错误。可以重新加载，或重置本地设置后再试。", "errorReload": "重新加载", "errorReset": "重置并重新加载" },
+  "ja": { "errorNotice": "予期しないエラーが発生しました。再読み込みか設定リセットをお試しください。", "errorReload": "再読み込み", "errorReset": "リセットして再読み込み" },
+  "ko": { "errorNotice": "예기치 않은 오류가 발생했습니다. 새로고침하거나 저장된 설정을 초기화해 보세요.", "errorReload": "새로고침", "errorReset": "초기화 후 새로고침" },
+  "es": { "errorNotice": "Ocurrió un error inesperado. Puedes recargar o restablecer los datos.", "errorReload": "Recargar", "errorReset": "Restablecer y recargar" },
+  "pt": { "errorNotice": "Algo deu errado. Você pode recarregar ou redefinir os dados.", "errorReload": "Recarregar", "errorReset": "Redefinir e recarregar" },
+  "fr": { "errorNotice": "Une erreur est survenue. Vous pouvez recharger ou réinitialiser les données.", "errorReload": "Recharger", "errorReset": "Réinitialiser" },
+  "de": { "errorNotice": "Etwas ist schiefgelaufen. Seite neu laden oder Daten zurücksetzen.", "errorReload": "Neu laden", "errorReset": "Zurücksetzen & neu laden" },
+  "it": { "errorNotice": "Si è verificato un errore. Ricarica la pagina o reimposta i dati.", "errorReload": "Ricarica", "errorReset": "Reimposta e ricarica" },
+  "ru": { "errorNotice": "Произошла ошибка. Перезагрузите страницу или сбросьте настройки.", "errorReload": "Перезагрузить", "errorReset": "Сбросить и перезагрузить" },
+  "tr": { "errorNotice": "Bir hata oluştu. Yenileyebilir veya kayıtlı verileri sıfırlayabilirsiniz.", "errorReload": "Yenile", "errorReset": "Sıfırla ve yenile" },
+  "ar": { "errorNotice": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة تعيين البيانات.", "errorReload": "إعادة التحميل", "errorReset": "إعادة تعيين وتحميل" },
+  "hi": { "errorNotice": "कुछ गलत हो गया। आप पुनः लोड कर सकते हैं या सहेजा गया डेटा रीसेट कर सकते हैं।", "errorReload": "पुनः लोड करें", "errorReset": "रीसेट और पुनः लोड" },
+  "bn": { "errorNotice": "একটি ত্রুটি ঘটেছে। পুনরায় লোড করুন অথবা সংরক্ষিত ডেটা রিসেট করুন।", "errorReload": "পুনরায় লোড", "errorReset": "রিসেট ও লোড" },
+  "id": { "errorNotice": "Terjadi kesalahan. Muat ulang halaman atau atur ulang data tersimpan.", "errorReload": "Muat ulang", "errorReset": "Atur ulang & muat ulang" },
+  "vi": { "errorNotice": "Đã xảy ra lỗi. Bạn có thể tải lại hoặc đặt lại dữ liệu đã lưu.", "errorReload": "Tải lại", "errorReset": "Đặt lại & tải lại" },
+  "th": { "errorNotice": "เกิดข้อผิดพลาด คุณสามารถโหลดใหม่หรือรีเซ็ตข้อมูลที่บันทึกไว้ได้", "errorReload": "โหลดใหม่", "errorReset": "รีเซ็ตและโหลดใหม่" }
+})) Object.assign(messages[code], labels);

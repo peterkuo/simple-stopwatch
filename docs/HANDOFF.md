@@ -1,5 +1,20 @@
 # webSimpleStopwatch 接手紀錄
 
+## v015 · R2 規範升級、UI 打磨、CI 與封存 v014（2026-12-25）
+
+- 基準：`origin/main` `14bd429`（v014）。已於 `history/v014.html` 與 `history/index.json` 封存 v014，編版 `version.js` → `v015` 並重建 `offline.html`。
+- **已完成（對齊 `webapp-kit` `d6540e5` 最新規範＋專業 UI 打磨）**：
+  - **四層 `docs/KNOWLEDGE.md`**：升級為四層黃金結構（願景／憲法／真人原話 → 給人看的技術真相與決策依據 → 核心決策與踩坑 → 近期收件區），精簡維持 ≤ 150 行。
+  - **穩健性底線**：`localStorage` 持久化資料補 `schemaVersion: 1`（相容舊版缺省欄位，損毀 JSON、非物件或未知版本安全降級不白屏）；新增全域 `window.onerror` / `unhandledrejection` 逃生出口 `#errorBanner`（平時隱藏、觸發時提供「重設並重新載入」與「重新載入」自救按鈕，使用 `location.assign(location.href)` 與精準 `removeItem` 以維持離線單檔與歷史封存安全）。
+  - **系列一致性與 UI 打磨**：補齊共用 CSS Design Tokens（`--bg`、`--surface`、`--surface-2`、`--ink`、`--ink-muted`、`--accent`、`--danger`、`--warn`、`--line`、`--radius`、`--radius-lg`、`--tap-min: 44px`）、`@media (prefers-reduced-motion: reduce)`；補齊 Open Graph（`og:type`、`og:title`、`og:description`、`og:url`、`og:image`；其中外部網址僅放 `<!-- web:head -->` 內不污染 `offline.html`）。
+  - **R053 分享鍵微互動與快捷鍵**：分享鍵維持置於「？」說明頁頂端並加上純 SVG 分享圖示；複製成功 `#shareStatus` 升級為不擠動版面的浮動 Toast（0px 位移、約 1.8 秒自動淡出），剪貼簿失敗時維持可手動選取網址框；補 `?` 快捷鍵開／關說明（搭配原生 `Esc` 關閉並清除 Toast 狀態）；實體按鍵加入細微按壓縮放與桌機 hover 回饋（尊重 `prefers-reduced-motion`）；對話框 sticky 標題列加邊線避免捲動穿幫；`select`、`#update`、`#offline`、`footer summary` 統一 ≥ 44px 觸控高度；補齊 18 語系逃生出口翻譯（`errorNotice`、`errorReload`、`errorReset`）。
+  - **GitHub Actions CI**：新增 `.github/workflows/verify.yml` 與 `tools/smoke.mjs`（`tools/preview.mjs` 匯出 `isAllowedPreviewFile` 供重用），覆蓋靜態/離線檢查、Playwright 桌面／手機無頭煙霧測試及推送後 Pages 健康檢查。
+- **已驗證**：
+  - `node --check *.js tools/*.mjs` 全數通過。
+  - `node --test tools/verify.mjs` **26/26 通過**（新增 `schemaVersion`/損毀降級、OG、CSS Tokens、`prefers-reduced-motion`、逃生出口、`?` 快捷鍵檢查）。
+  - 無頭 Edge CDP 煙霧測試 **12/12 通過**（`0 console.error`、`0 pageerror`、`0 HTTP>=400`）：`1280×800`、`390×844`、`320×568`、`812×375`、`844×390`、`932×400`（頁首 `v015 by TaiOne` 與讀數淨距 ≥ 12px 無重疊）、計時／`schemaVersion: 1`／重整還原／損壞回復／`99:59` 上限、`?`/`Esc` 快捷鍵、R053 Toast（0px 位移、1.8s 淡出）與手動降級、`ar` RTL、逃生出口觸發、`file://` 離線單檔、`history/v014.html` 歷史封存檔。
+- **已知限制與實機待測**：iPhone／iPad Safari 與 Android Chrome 實機未測（主畫面獨立視窗、原生分享選單、安全區、鎖屏補算、螢幕常亮、macOS `⌘S`）；GitHub Actions CI 首跑與 Pages 部署後線上版號待推送後自動／人工核對；`webApps` 公開清單留待協調者批次同步。
+
 ## v014 · 補齊 R053 分享鍵、R037 清單入口優先與 R034 說明粗體（2026-12-25）
 
 - 基準：`origin/main` `0cbd2fd`（v013）。已獲使用者授權開工、存檔發布與收尾。

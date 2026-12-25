@@ -6,10 +6,15 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#000000">
   <meta name="description" content="Simple stopwatch — a two-button, large-digit offline stopwatch for phones, tablets and desktops.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Simple stopwatch">
+  <meta property="og:description" content="A two-button, large-digit offline stopwatch designed for easy reading and zero operating mistakes.">
   <title>Simple stopwatch</title>
   <meta name="apple-mobile-web-app-title" content="Simple stopwatch">
   <meta name="application-name" content="Simple stopwatch">
   <!-- web:head -->
+  <meta property="og:url" content="https://peterkuo.github.io/simple-stopwatch/">
+  <meta property="og:image" content="https://peterkuo.github.io/simple-stopwatch/icons/app-512.png">
   <link rel="canonical" href="https://peterkuo.github.io/simple-stopwatch/">
   <link rel="alternate" hreflang="x-default" href="https://peterkuo.github.io/simple-stopwatch/">
   <link rel="alternate" hreflang="en" href="https://peterkuo.github.io/simple-stopwatch/?lang=en">
@@ -88,8 +93,14 @@
       <button id="close" aria-label="Close">×</button>
     </form>
     <div class="share-box">
-      <button id="share" type="button" data-text="share">Share this app</button>
-      <span id="shareStatus" role="status"></span>
+      <button id="share" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+          <path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"/>
+        </svg>
+        <span data-text="share">Share this app</span>
+      </button>
+      <span id="shareStatus" role="status" aria-live="polite"></span>
     </div>
     <label><span data-text="language">Language</span>
       <select id="language" aria-label="Language"></select>
@@ -133,5 +144,12 @@
       <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
     </footer>
   </dialog>
+  <aside id="errorBanner" class="error-banner" role="alert" hidden>
+    <p data-text="errorNotice">Something went wrong.</p>
+    <div class="error-actions">
+      <button id="errorReset" type="button" data-text="errorReset">Reset &amp; reload</button>
+      <button id="errorReload" type="button" data-text="errorReload">Reload</button>
+    </div>
+  </aside>
 </body>
 </html>

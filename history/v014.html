@@ -1,0 +1,1597 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Simple stopwatch — a two-button, large-digit offline stopwatch for phones, tablets and desktops.">
+  <title>Simple stopwatch</title>
+  <meta name="apple-mobile-web-app-title" content="Simple stopwatch">
+  <meta name="application-name" content="Simple stopwatch">
+  <meta name="robots" content="noindex">
+  <style>
+/* Keep controls clear of the status bar and the translucent upper edge. */
+:root {
+  --clear-top: calc(env(safe-area-inset-top, 0px) + 16px);
+}
+@supports (height: 1svh) {
+  :root { --clear-top: calc(env(safe-area-inset-top, 0px) + clamp(12px, 3.5svh, 32px)) }
+}
+* { box-sizing: border-box; }
+:root {
+  color-scheme: dark;
+  font: 100%/1.5 system-ui, sans-serif;
+  color: #f8f9f7;
+  background: #000;
+  --mint: #70e5aa;
+}
+body, h2, h3 { margin: 0; }
+button, select, a { font: inherit; touch-action: manipulation; cursor: pointer; }
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button:disabled { opacity: 1; cursor: default; }
+:focus-visible { outline: 3px solid white; outline-offset: 5px; }
+main {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 240px;
+  padding: calc(var(--clear-top) + clamp(14px, 2.5vh, 36px))
+    env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+header, .controls, form, label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header { padding-inline: clamp(20px, 4vw, 60px); }
+.version-line { white-space: nowrap; }
+#version { color: #a3a6a9; }
+.credit { color: #8c9094; }
+small { font-size: clamp(.88rem, 1.8vmin, 1.08rem); font-weight: 500; }
+#help, #close {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-inline-end: -8px;
+  font: 600 21px/1 Arial, sans-serif;
+}
+#help span {
+  color: #c3c6c8;
+  border: 2px solid #888c90;
+  border-radius: 50%;
+  width: 1.52em;
+  line-height: 1.34;
+}
+#help:active span, #close:active { color: var(--mint); }
+.face {
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+}
+.display {
+  width: min(96cqw, 158cqh);
+  margin-block-end: min(19cqw, 10cqh);
+}
+#digits { display: block; width: 100%; }
+#value {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.controls {
+  --size: min(40cqw, 34cqh);
+  width: 90cqw;
+  margin-bottom: 3cqh;
+}
+.controls button {
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(.052 * var(--size));
+  font-size: max(1rem, calc(.20 * var(--size)));
+  font-weight: 700;
+  line-height: 1.2;
+  color: #101010;
+  background: var(--mint);
+  box-shadow: inset 0 2px 2px #ffffff50, inset 0 -3px 2px #0003;
+  appearance: none;
+}
+.controls button::before {
+  content: "";
+  position: absolute;
+  inset: calc(-.045 * var(--size));
+  border-radius: 50%;
+  border: max(2px, .012 * var(--size)) solid #32654d;
+}
+.controls svg { width: 25%; height: 25%; }
+.controls span {
+  display: grid;
+  place-items: center;
+  height: calc(.24 * var(--size));
+  white-space: nowrap;
+}
+#reset { background: #ff7373; }
+#reset::before { border-color: #8f4040; }
+#reset:disabled {
+  color: #ddd;
+  background: #433033;
+  box-shadow: inset 0 2px 2px #ffffff20;
+}
+#reset:disabled::before { border-color: #593f42; }
+#toggle.running { background: #ffcb62; }
+#toggle.running::before { border-color: #79542b; }
+#toggle:disabled { background: #28292b; color: #b6b9bc; }
+#toggle:disabled::before { border-color: #343639; }
+#toggle:not(.running) .pause, #toggle.running .play { display: none; }
+.controls button:enabled:active {
+  filter: brightness(.86);
+  box-shadow: inset 0 4px 10px #0004;
+}
+.controls button:focus-visible { outline-offset: calc(.07 * var(--size)); }
+@container (aspect-ratio < .75) {
+  .display { margin-bottom: min(40cqw, 20cqh); }
+  .controls { margin-bottom: 2cqh; }
+}
+@container (aspect-ratio > 1.35) {
+  .display { margin-bottom: 7cqh; }
+}
+/* On wide phones, use the space between the two header items. */
+@container (aspect-ratio > 2.2) and (min-width: 660px) and (max-height: 410px) {
+  .display {
+    width: min(182cqh, 100cqw - 312px);
+    margin-top: -9cqh;
+  }
+}
+@media (max-height: 500px) {
+  main { padding-top: calc(var(--clear-top) + 10px); }
+  header { height: 38px; }
+  #help { font-size: 18px; }
+}
+dialog {
+  width: min(92vw, 32rem);
+  max-width: 95vw;
+  max-height: 85vh;
+  max-height: calc(90dvh - var(--clear-top) - env(safe-area-inset-bottom));
+  padding: 0 1.4rem 1.2rem;
+  background: #1b1d1f;
+  border: 1px solid #46494c;
+  border-radius: 24px;
+  overflow-wrap: anywhere;
+  font-size: 1.06rem;
+  overscroll-behavior: contain;
+}
+dialog::backdrop { background: #000b; }
+form { position: sticky; top: 0; background: #1b1d1f; padding-block: .7rem; }
+#close { font-size: 32px; flex-shrink: 0; }
+.share-box { margin: .2rem 0 1rem; }
+#share {
+  width: 100%;
+  min-height: 46px;
+  padding: .7rem 1rem;
+  border-radius: 12px;
+  background: var(--mint);
+  color: #101010;
+  font-weight: 700;
+  text-align: center;
+}
+#share:active { filter: brightness(.88); }
+#shareStatus:not(:empty) {
+  display: block;
+  margin-top: .45rem;
+  color: var(--mint);
+  font-size: .95rem;
+  user-select: text;
+  -webkit-user-select: text;
+}
+label { flex-wrap: wrap; gap: .5rem; }
+select, #update, #offline {
+  background: #313436;
+  border-radius: 12px;
+  padding: .7rem;
+  max-width: 100%;
+  border: 1px solid #555;
+}
+#update, #offline { width: 100%; text-align: center; }
+#offline { display: block; margin-top: 1rem; }
+a, #updateStatus { color: var(--mint); }
+p { margin: .8em 0 1.2em; }
+h3 + p { margin-top: .25em; }
+.story {
+  border-top: 1px solid #46494c;
+  padding-top: 1.2rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.story p { margin-block: .85em; }
+.story h3 { font-size: 1.25rem; }
+footer { border-top: 1px solid #46494c; color: #c3c6c8; font-size: 1rem; }
+footer a { display: flex; align-items: center; min-height: 44px; width: fit-content; max-width: 100%; }
+pre { white-space: pre-wrap; font-size: .9rem; }
+
+/* Keep the release chooser inside Help. Allow long labels and large text. */
+#versions, #versions * { box-sizing:border-box }
+#versions { margin-block:1rem; border-block:1px solid color-mix(in srgb, currentColor 22%, transparent); overflow-wrap:anywhere }
+#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
+#versions[open] { padding-bottom:10px }
+#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
+.current-version { font-weight:600 }
+#pastVersions { list-style:none; padding:0; margin:0 }
+#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid color-mix(in srgb, currentColor 22%, transparent); flex-wrap:wrap }
+#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
+#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:inherit }
+#pastVersions a,#allVersions { position:static; height:auto; border:0; margin:0; display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:color-mix(in srgb, currentColor 13%, transparent); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
+#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
+#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
+#allVersions { width:100%; margin-top:4px; cursor:pointer }
+#versions [hidden] { display:none }
+#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
+#pastVersions a:active { opacity:.72 }
+</style>
+</head>
+<body>
+  <main dir="ltr">
+    <header>
+      <span class="version-line" dir="ltr"><small id="version"></small> <small class="credit">by TaiOne</small></span>
+      <button id="help" aria-label="Help" aria-haspopup="dialog"><span>?</span></button>
+    </header>
+    <div class="face">
+      <div class="display" role="timer" aria-live="off">
+        <span id="value">00:00</span>
+        <svg id="digits" viewBox="0 0 362 118" aria-hidden="true" fill="none">
+          <g stroke="currentColor" stroke-width="18.4" stroke-linejoin="round" stroke-linecap="round">
+            <path transform="translate(11 11)"/>
+            <path transform="translate(96 11)"/>
+            <path transform="translate(210 11)"/>
+            <path transform="translate(295 11)"/>
+          </g>
+          <g fill="currentColor">
+            <circle cx="181" cy="36" r="7.5"/>
+            <circle cx="181" cy="82" r="7.5"/>
+          </g>
+        </svg>
+      </div>
+      <div class="controls">
+        <button id="reset" disabled>
+          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 6v11h11M6.6 16a14 14 0 1 1 .8 10"/>
+          </svg>
+          <span data-text="reset" dir="auto">Reset</span>
+        </button>
+        <button id="toggle">
+          <svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true">
+            <path class="play" d="M10 7Q10 2 15 5L35 17Q40 20 35 23L15 35Q10 38 10 33Z"/>
+            <path class="pause" d="M8 7Q8 5 10 5H15Q17 5 17 7V33Q17 35 15 35H10Q8 35 8 33ZM23 7Q23 5 25 5H30Q32 5 32 7V33Q32 35 30 35H25Q23 35 23 33Z"/>
+          </svg>
+          <span id="action" dir="auto">Start</span>
+        </button>
+      </div>
+    </div>
+  </main>
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <div class="share-box">
+      <button id="share" type="button" data-text="share">Share this app</button>
+      <span id="shareStatus" role="status"></span>
+    </div>
+    <label><span data-text="language">Language</span>
+      <select id="language" aria-label="Language"></select>
+    </label>
+    <p data-text="usage"></p>
+    <p data-text="clock"></p>
+    <p data-text="fixedVersion"></p>
+    <section class="story" aria-labelledby="storyTitle">
+      <h3 id="storyTitle" data-text="storyTitle"></h3>
+      <p data-text="storyIntro"></p>
+      <p data-text="storyTrouble"></p>
+      <p data-text="storySimplify"></p>
+      <p><span data-text="storyFractions"></span><br><span data-text="storyHours"></span></p>
+      <p data-text="storyButtons"></p>
+      <p data-text="storyToday"></p>
+      <p><strong data-text="storyClosing"></strong></p>
+    </section>
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v014';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "storyTitle": "The story behind this stopwatch",
+    "storyIntro": "Think this stopwatch looks a little too simple? I made it especially for my mom.",
+    "storyTrouble": "Every day, Mom helps Dad with his rehab exercises. All she wanted to do was time him. But there were so many features and menus inside menus, and even on a tablet the numbers were too small. She kept tapping the wrong thing and calling me to come over.",
+    "storySimplify": "So I started cutting things out. Then I cut some more.",
+    "storyFractions": "Fractions of a second? Hard on the eyes, and who needs them?",
+    "storyHours": "Hours? More than an hour of exercise is a bit much for Dad.",
+    "storyButtons": "In the end, all that was left was a set of big numbers and two buttons.",
+    "storyToday": "Now Mom uses this stopwatch every day to time Dad’s exercises. When he’s done, he looks at how long he kept going. He’s pretty proud of himself.",
+    "storyClosing": "This is about as simple as I can make a stopwatch, with buttons that are hard to mix up and numbers older eyes can read even during exercise.",
+    "name": "English",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "start": "Start",
+    "pause": "Pause",
+    "reset": "Reset",
+    "usage": "Minutes and seconds. Pause before resetting. Press Start to resume. The stopwatch stops at 99:59.",
+    "clock": "After screen lock or switching apps, the display catches up using the device clock. Changing that clock affects the result.",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "zh-TW": {
+    "storyTitle": "這個碼錶的小故事",
+    "storyIntro": "別以為這個碼錶簡陋得太誇張。這可是我特地為我老媽做的。",
+    "storyTrouble": "老媽每天都要幫老爸做復健。想幫他計個時，偏偏碼錶的功能太多、選單太多層，就算用了平板，字還是不夠大。老媽總是按錯，然後就得打電話叫我過去。",
+    "storySimplify": "於是，我把功能砍了又砍。",
+    "storyFractions": "小數點後的秒數？看了眼花，又用不到。",
+    "storyHours": "小時？運動超過一小時，老爸也吃不消。",
+    "storyButtons": "最後，就剩下大大的數字和兩個按鈕。",
+    "storyToday": "現在，老媽每天陪老爸做復健，都用這個碼錶幫他計時。做完了，老爸看看自己今天運動了多久，還挺有成就感的。",
+    "storyClosing": "這大概就是我能做出來，最簡單、最不容易按錯，也最能讓老人家在運動時看得清楚的碼錶了。",
+    "name": "繁體中文",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "start": "開始",
+    "pause": "暫停",
+    "reset": "歸零",
+    "usage": "左邊是分鐘，右邊是秒。暫停後，按「開始」接著計時，或按「歸零」清除。到 99:59 自動停止。",
+    "clock": "鎖定螢幕或切換 App 後，回來時會依裝置時間補算。調整系統時間會影響讀數。",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。"
+  },
+  "zh-CN": {
+    "storyTitle": "这个秒表的小故事",
+    "storyIntro": "别看这个秒表简单得有点过头。这可是我特意给我老妈做的。",
+    "storyTrouble": "老妈每天都要帮老爸做康复训练。想给他计个时，偏偏秒表的功能太多、菜单一层套一层，就算用了平板，字还是不够大。老妈总是按错，然后就得打电话叫我过去。",
+    "storySimplify": "于是，我把功能砍了又砍。",
+    "storyFractions": "小数点后面的秒数？看着眼花，又用不上。",
+    "storyHours": "小时？锻炼超过一小时，老爸也吃不消。",
+    "storyButtons": "最后，就剩下大大的数字和两个按钮。",
+    "storyToday": "现在，老妈每天陪老爸做康复训练，都用这个秒表给他计时。练完了，老爸看看自己今天锻炼了多久，还挺有成就感的。",
+    "storyClosing": "这大概就是我能做出来的最简单、最不容易按错，也最能让老年人在锻炼时看清楚的秒表了。",
+    "name": "简体中文",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "start": "开始",
+    "pause": "暂停",
+    "reset": "归零",
+    "usage": "左边是分钟，右边是秒。暂停后，按“开始”继续计时，或按“归零”清除。到 99:59 自动停止。",
+    "clock": "锁屏或切换应用后，返回时会按照设备时间补算。调整系统时间会影响读数。",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。"
+  },
+  "ja": {
+    "storyTitle": "このストップウォッチができるまで",
+    "storyIntro": "いくらなんでもシンプルすぎるって？ 実はこれ、母のために作ったんです。",
+    "storyTrouble": "母は毎日、父のリハビリを手伝っています。運動の時間を計りたいだけなのに、機能が多くて、メニューの中にまたメニュー。タブレットでも数字が小さい。母はしょっちゅう押し間違えては、私に電話して家まで呼ぶんです。",
+    "storySimplify": "そこで、機能を削って、また削って。",
+    "storyFractions": "小数点以下の秒数？ 目が回るし、使いません。",
+    "storyHours": "時間の表示？ さすがに父も１時間を超える運動はきついです。",
+    "storyButtons": "最後に残ったのは、大きな数字とボタンが２つだけ。",
+    "storyToday": "今では毎日、母がこれで父のリハビリの時間を計っています。運動が終わって、今日はこれだけできたと数字でわかると、父もなかなか誇らしげです。",
+    "storyClosing": "年を重ねても運動しながら数字がよく見えて、押し間違えにくい。私に作れる一番シンプルなストップウォッチです。",
+    "name": "日本語",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "start": "開始",
+    "pause": "一時停止",
+    "reset": "リセット",
+    "usage": "分と秒を表示します。一時停止してからリセットするか、開始を押して続けます。99:59 で止まります。",
+    "clock": "画面ロックやアプリ切り替えの後は端末の時計で経過時間を再計算します。時刻の変更は計測に影響します。",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+  },
+  "ko": {
+    "storyTitle": "이 스톱워치에 얽힌 이야기",
+    "storyIntro": "아무리 그래도 너무 단순한 거 아니냐고요? 사실 이건 우리 엄마를 위해 만든 거예요.",
+    "storyTrouble": "엄마는 매일 아빠의 재활 운동을 도와주세요. 운동 시간을 재고 싶을 뿐인데 기능은 너무 많고 메뉴 안에 또 메뉴가 있었어요. 태블릿에서도 숫자가 작아서 엄마는 엉뚱한 곳을 누르곤 하셨죠. 그때마다 저한테 전화해서 좀 와 달라고 하셨어요.",
+    "storySimplify": "그래서 기능을 하나씩 덜어 냈어요. 그러고도 더 덜어 냈죠.",
+    "storyFractions": "소수점 아래 숫자요? 눈만 어지럽고 쓸 일도 없어요.",
+    "storyHours": "시간 단위요? 한 시간 넘게 운동하는 건 아빠한테 무리예요.",
+    "storyButtons": "결국 커다란 숫자와 버튼 두 개만 남았어요.",
+    "storyToday": "이제 엄마는 매일 이걸로 아빠의 재활 운동 시간을 재세요. 운동을 마치고 오늘 얼마나 오래 했는지 보시면 아빠도 꽤 뿌듯해하세요.",
+    "storyClosing": "어르신들이 운동하면서도 숫자를 잘 볼 수 있고 버튼을 잘못 누를 일도 적은, 제가 만들 수 있는 가장 단순한 스톱워치예요.",
+    "name": "한국어",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "start": "시작",
+    "pause": "일시 정지",
+    "reset": "초기화",
+    "usage": "분과 초를 표시합니다. 일시 정지한 뒤 시작을 눌러 계속하거나 초기화하세요. 99:59에 멈춥니다.",
+    "clock": "화면 잠금이나 앱 전환 후에는 기기 시계로 시간을 다시 계산합니다. 기기 시간을 바꾸면 기록에 영향을 줍니다.",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+  },
+  "es": {
+    "storyTitle": "La historia de este cronómetro",
+    "storyIntro": "¿Te parece demasiado sencillo? Lo hice especialmente para mi mamá.",
+    "storyTrouble": "Todos los días, mamá ayuda a papá con sus ejercicios de rehabilitación. Solo quería medir cuánto tiempo hacía ejercicio, pero había tantas funciones y tantos menús dentro de otros menús que se equivocaba al pulsar. Hasta en la tableta los números eran pequeños. Y cada vez me llamaba para que fuera a ayudarla.",
+    "storySimplify": "Así que empecé a quitar funciones. Y luego quité unas cuantas más.",
+    "storyFractions": "¿Fracciones de segundo? Marean y no les hacen falta.",
+    "storyHours": "¿Horas? Más de una hora de ejercicio ya es demasiado para papá.",
+    "storyButtons": "Al final solo quedaron unos números bien grandes y dos botones.",
+    "storyToday": "Ahora mamá usa este cronómetro todos los días para medir el tiempo de los ejercicios de papá. Cuando termina, él mira cuánto tiempo ha aguantado y se siente muy orgulloso.",
+    "storyClosing": "Es el cronómetro más sencillo que he podido hacer para que a las personas mayores les resulte fácil acertar con el botón y leer los números mientras hacen ejercicio.",
+    "name": "Español",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "start": "Iniciar",
+    "pause": "Pausar",
+    "reset": "Reiniciar",
+    "usage": "Se muestran minutos y segundos. Pausa antes de reiniciar. Pulsa Iniciar para continuar. Se detiene en 99:59.",
+    "clock": "Tras bloquear la pantalla o cambiar de aplicación, se recalcula el tiempo con el reloj del dispositivo. Cambiar la hora afecta al resultado.",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+  },
+  "pt": {
+    "storyTitle": "A história deste cronômetro",
+    "storyIntro": "Achou este cronômetro simples até demais? É que eu o fiz especialmente para a minha mãe.",
+    "storyTrouble": "Todo dia, minha mãe ajuda meu pai com os exercícios de reabilitação. Ela só queria marcar o tempo, mas eram tantas funções e tantos menus dentro de outros menus… Até no tablet os números eram pequenos. Ela vivia apertando o botão errado e me ligando para eu ir lá ajudar.",
+    "storySimplify": "Então fui tirando uma função aqui, outra ali. E depois tirei mais algumas.",
+    "storyFractions": "Frações de segundo? Só atrapalham a vista e eles nem usam.",
+    "storyHours": "Horas? Mais de uma hora de exercício já é demais para o meu pai.",
+    "storyButtons": "No fim, só sobraram números bem grandes e dois botões.",
+    "storyToday": "Agora minha mãe usa este cronômetro todos os dias para marcar o tempo dos exercícios do meu pai. Quando termina, ele olha quanto tempo conseguiu fazer e fica todo orgulhoso.",
+    "storyClosing": "É o cronômetro mais simples que consegui fazer para que as pessoas mais velhas enxerguem bem os números durante o exercício e não confundam os botões.",
+    "name": "Português",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "start": "Iniciar",
+    "pause": "Pausar",
+    "reset": "Zerar",
+    "usage": "O visor mostra minutos e segundos. Pause antes de zerar. Toque em Iniciar para continuar. Para em 99:59.",
+    "clock": "Após bloquear a tela ou trocar de app, o tempo é recalculado pelo relógio do dispositivo. Mudar a hora afeta o resultado.",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+  },
+  "fr": {
+    "storyTitle": "La petite histoire de ce chronomètre",
+    "storyIntro": "Vous le trouvez un peu trop simple, ce chronomètre ? Je l’ai fait tout spécialement pour ma mère.",
+    "storyTrouble": "Tous les jours, maman aide papa à faire ses exercices de rééducation. Elle voulait juste le chronométrer. Mais avec toutes ces fonctions et ces menus à tiroirs, elle se trompait souvent de bouton. Même sur la tablette, les chiffres étaient trop petits. Et à chaque fois, elle m’appelait pour que je passe l’aider.",
+    "storySimplify": "Alors j’ai enlevé des fonctions. Et puis j’en ai encore enlevé.",
+    "storyFractions": "Les fractions de seconde ? Ça fatigue les yeux et ils n’en ont pas besoin.",
+    "storyHours": "Les heures ? Plus d’une heure d’exercice, c’est beaucoup trop pour papa.",
+    "storyButtons": "À la fin, il ne restait que de gros chiffres et deux boutons.",
+    "storyToday": "Aujourd’hui, maman s’en sert tous les jours pour chronométrer les exercices de papa. Quand il a fini, il regarde combien de temps il a tenu. Il en est plutôt fier.",
+    "storyClosing": "C’est le chronomètre le plus simple que j’aie réussi à faire pour qu’en prenant de l’âge, on puisse encore bien lire les chiffres en plein exercice sans se tromper de bouton.",
+    "name": "Français",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "start": "Démarrer",
+    "pause": "Pause",
+    "reset": "Zéro",
+    "usage": "Minutes et secondes. Faites une pause avant de remettre à zéro. Démarrer reprend le chronométrage. Arrêt à 99:59.",
+    "clock": "Après un verrouillage ou un changement d’appli, le temps est recalculé avec l’horloge de l’appareil. Modifier l’heure affecte le résultat.",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+  },
+  "de": {
+    "storyTitle": "Die Geschichte dieser Stoppuhr",
+    "storyIntro": "Sie finden diese Stoppuhr ein bisschen zu schlicht? Ich habe sie extra für meine Mutter gemacht.",
+    "storyTrouble": "Mama hilft Papa jeden Tag bei seinen Reha-Übungen. Sie wollte einfach nur die Zeit stoppen. Aber da waren so viele Funktionen und verschachtelte Menüs, und selbst auf dem Tablet waren die Zahlen zu klein. Immer wieder tippte Mama daneben und rief mich an, damit ich vorbeikomme.",
+    "storySimplify": "Also habe ich eine Funktion nach der anderen gestrichen. Und dann noch ein paar.",
+    "storyFractions": "Sekundenbruchteile? Davon flimmert es einem vor den Augen, und die beiden brauchen sie sowieso nicht.",
+    "storyHours": "Stunden? Mehr als eine Stunde Bewegung ist für Papa zu viel.",
+    "storyButtons": "Am Ende blieben nur große Zahlen und zwei Tasten übrig.",
+    "storyToday": "Jetzt stoppt Mama damit jeden Tag die Zeit bei Papas Übungen. Wenn er fertig ist, schaut er nach, wie lange er durchgehalten hat. Darauf ist er ziemlich stolz.",
+    "storyClosing": "Einfacher habe ich die Stoppuhr kaum hinbekommen. Die Tasten sind leicht zu unterscheiden und die Zahlen auch für ältere Augen beim Üben gut lesbar.",
+    "name": "Deutsch",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "start": "Start",
+    "pause": "Pause",
+    "reset": "Reset",
+    "usage": "Minuten und Sekunden. Erst pausieren, dann zurücksetzen oder mit Start fortfahren. Bei 99:59 hält die Uhr an.",
+    "clock": "Nach einer Bildschirmsperre oder einem App-Wechsel wird die Zeit anhand der Geräteuhr berechnet. Eine Änderung der Uhrzeit beeinflusst die Messung.",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+  },
+  "it": {
+    "storyTitle": "La storia di questo cronometro",
+    "storyIntro": "Ti sembra perfino troppo semplice? L’ho fatto apposta per mia mamma.",
+    "storyTrouble": "Ogni giorno la mamma aiuta papà con gli esercizi di riabilitazione. Voleva solo tenergli il tempo, ma tra mille funzioni e menu dentro altri menu finiva spesso per premere il tasto sbagliato. Anche sul tablet le cifre erano troppo piccole. E ogni volta mi telefonava per chiedermi di passare da loro.",
+    "storySimplify": "Così ho cominciato a togliere funzioni. E poi ne ho tolte ancora.",
+    "storyFractions": "Le frazioni di secondo? Fanno girare la testa e a loro non servono.",
+    "storyHours": "Le ore? Più di un’ora di esercizio è troppo per papà.",
+    "storyButtons": "Alla fine sono rimasti solo due pulsanti e dei bei numeri grandi.",
+    "storyToday": "Ora la mamma usa questo cronometro ogni giorno per tenere il tempo a papà. Quando finisce gli esercizi, lui guarda quanto ha resistito e ne va proprio fiero.",
+    "storyClosing": "È il cronometro più semplice che sono riuscito a fare per chi è avanti con gli anni, con pulsanti difficili da confondere e cifre ben leggibili anche durante gli esercizi.",
+    "name": "Italiano",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "start": "Avvia",
+    "pause": "Pausa",
+    "reset": "Azzera",
+    "usage": "Minuti e secondi. Metti in pausa prima di azzerare. Premi Avvia per riprendere. Si ferma a 99:59.",
+    "clock": "Dopo il blocco dello schermo o un cambio di app, il tempo viene ricalcolato con l’orologio del dispositivo. Cambiare l’ora altera il risultato.",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+  },
+  "ru": {
+    "storyTitle": "История этого секундомера",
+    "storyIntro": "Думаете, этот секундомер уж слишком прост? Я сделал его специально для мамы.",
+    "storyTrouble": "Мама каждый день помогает папе делать упражнения для восстановления. Ей всего-то нужно было засечь время. Но функций уйма, одно меню внутри другого, а цифры даже на планшете мелкие. Мама то и дело нажимала не туда, звонила мне и просила зайти помочь.",
+    "storySimplify": "Вот я и стал убирать одну функцию за другой. А потом убрал ещё несколько.",
+    "storyFractions": "Доли секунды? Только в глазах рябит, а им они ни к чему.",
+    "storyHours": "Часы? Больше часа упражнений папе уже не по силам.",
+    "storyButtons": "В итоге остались только крупные цифры и две кнопки.",
+    "storyToday": "Теперь мама каждый день засекает на этом секундомере время папиных упражнений. А папа в конце смотрит, сколько сегодня прозанимался, и очень собой гордится.",
+    "storyClosing": "Это самый простой секундомер, какой мне удалось сделать. Кнопки трудно перепутать, а пожилым людям хорошо видно цифры даже во время упражнений.",
+    "name": "Русский",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "start": "Старт",
+    "pause": "Пауза",
+    "reset": "Сброс",
+    "usage": "На экране минуты и секунды. После паузы нажмите «Старт», чтобы продолжить, или «Сброс», чтобы обнулить время. Остановка на 99:59.",
+    "clock": "После блокировки экрана или смены приложения время пересчитывается по часам устройства. Перевод часов влияет на результат.",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+  },
+  "tr": {
+    "storyTitle": "Bu kronometrenin hikâyesi",
+    "storyIntro": "Bu kronometre biraz fazla mı sade geldi? Onu özellikle annem için yaptım.",
+    "storyTrouble": "Annem her gün babama fizik tedavi egzersizlerinde yardım ediyor. Tek istediği süre tutmaktı. Ama o kadar çok özellik ve iç içe geçmiş menü vardı ki… Üstelik tablette bile rakamlar küçüktü. Annem sık sık yanlış yere basıp beni arar, gelip yardım etmemi isterdi.",
+    "storySimplify": "Ben de özellikleri birer birer çıkardım. Sonra birkaçını daha.",
+    "storyFractions": "Saniyenin kesirleri mi? Göz yoruyor, üstelik ikisine de lazım değil.",
+    "storyHours": "Saat mi? Bir saatten fazla egzersiz yapmak babama ağır geliyor.",
+    "storyButtons": "Sonunda geriye kocaman rakamlar ve iki düğme kaldı.",
+    "storyToday": "Şimdi annem her gün bu kronometreyle babamın egzersiz süresini tutuyor. Babam da bitirince o gün ne kadar egzersiz yaptığına bakıp kendisiyle gurur duyuyor.",
+    "storyClosing": "Yaşını almış insanların egzersiz yaparken bile rakamları rahatça görebilmesi ve düğmeleri karıştırmaması için yapabildiğim en sade kronometre bu.",
+    "name": "Türkçe",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "start": "Başlat",
+    "pause": "Duraklat",
+    "reset": "Sıfırla",
+    "usage": "Dakika ve saniye gösterilir. Sıfırlamadan önce duraklatın. Devam etmek için Başlat’a dokunun. 99:59’da durur.",
+    "clock": "Ekranı kilitledikten veya uygulama değiştirdikten sonra süre cihaz saatine göre hesaplanır. Saati değiştirmek sonucu etkiler.",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+  },
+  "ar": {
+    "storyTitle": "حكاية ساعة الإيقاف هذه",
+    "storyIntro": "هل تبدو لك ساعة الإيقاف هذه أبسط من اللازم؟ صمّمتها خصيصًا لأمي.",
+    "storyTrouble": "تساعد أمي أبي كل يوم على أداء تمارين التأهيل. كل ما أرادته هو حساب الوقت، لكن الخيارات كثيرة والقوائم متداخلة، والأرقام صغيرة حتى على الجهاز اللوحي. كانت تضغط على الزر الخطأ مرارًا، ثم تتصل بي لأذهب وأساعدها.",
+    "storySimplify": "فبدأت أحذف ميزة تلو الأخرى، ثم حذفت المزيد.",
+    "storyFractions": "أجزاء الثانية؟ تُتعب العين ولا يحتاجان إليها.",
+    "storyHours": "والساعات؟ أكثر من ساعة من التمارين أمر شاق على أبي.",
+    "storyButtons": "في النهاية لم يبقَ سوى أرقام كبيرة وزرّين.",
+    "storyToday": "الآن تستخدم أمي هذه الساعة كل يوم لحساب مدة تمارين أبي. وعندما ينتهي، ينظر إلى الوقت الذي أمضاه في التمرين ذلك اليوم ويشعر بالفخر بما أنجزه.",
+    "storyClosing": "هذه أبسط ساعة إيقاف استطعت تصميمها حتى يسهل على كبار السن تمييز الزرّين وقراءة الأرقام بوضوح أثناء التمرين.",
+    "name": "العربية",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "start": "ابدأ",
+    "pause": "إيقاف مؤقت",
+    "reset": "تصفير",
+    "usage": "تظهر الدقائق والثواني. أوقف العد قبل التصفير واضغط على «ابدأ» للمتابعة. يتوقف عند 99:59.",
+    "clock": "بعد قفل الشاشة أو تبديل التطبيقات، يُحسب الوقت عند العودة حسب ساعة الجهاز. تغيير الساعة يؤثر في النتيجة.",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+  },
+  "hi": {
+    "storyTitle": "इस स्टॉपवॉच की कहानी",
+    "storyIntro": "आपको भी लगा कि ये स्टॉपवॉच कुछ ज़्यादा ही सादी है? इसे मैंने ख़ास तौर पर अपनी माँ के लिए बनाया है।",
+    "storyTrouble": "माँ रोज़ पापा को फ़िज़ियोथेरेपी की कसरतें करवाती हैं। उन्हें बस समय देखना था। लेकिन इतने सारे फ़ीचर, मेन्यू के अंदर और मेन्यू, और टैबलेट पर भी इतने छोटे अंक! माँ से अक्सर ग़लत बटन दब जाता था। फिर वो मुझे फ़ोन करके मदद के लिए बुलाती थीं।",
+    "storySimplify": "तो मैंने एक-एक करके फ़ीचर हटाए। फिर कुछ और हटा दिए।",
+    "storyFractions": "सेकंड के बाद दशमलव वाले अंक? आँखें चकरा जाती हैं और उन दोनों को इनकी ज़रूरत भी नहीं है।",
+    "storyHours": "घंटे? एक घंटे से ज़्यादा कसरत करना पापा के लिए मुश्किल है।",
+    "storyButtons": "आख़िर में बचे सिर्फ़ बड़े-बड़े अंक और दो बटन।",
+    "storyToday": "अब माँ रोज़ इसी स्टॉपवॉच से पापा की कसरत का समय नापती हैं। कसरत के बाद पापा देखते हैं कि आज उन्होंने कितनी देर तक कसरत की। उन्हें ख़ुद पर बड़ा गर्व होता है।",
+    "storyClosing": "मैंने इस स्टॉपवॉच को जितना हो सका उतना आसान रखा है, ताकि बुज़ुर्गों से ग़लत बटन न दबे और कसरत करते हुए भी अंक साफ़ दिखाई दें।",
+    "name": "हिन्दी",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "start": "शुरू करें",
+    "pause": "रोकें",
+    "reset": "रीसेट",
+    "usage": "समय मिनट और सेकंड में है। रीसेट से पहले रोकें। जारी रखने के लिए शुरू करें दबाएँ। घड़ी 99:59 पर रुकती है।",
+    "clock": "स्क्रीन लॉक करने या ऐप बदलने के बाद समय डिवाइस की घड़ी से फिर गिना जाता है। घड़ी बदलने से नतीजा बदल सकता है।",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+  },
+  "bn": {
+    "storyTitle": "এই স্টপওয়াচের গল্প",
+    "storyIntro": "ভাবছেন, স্টপওয়াচটা একটু বেশিই সাদামাটা? এটা আমি বিশেষ করে আমার মায়ের জন্য বানিয়েছি।",
+    "storyTrouble": "মা রোজ বাবাকে ফিজিওথেরাপির ব্যায়াম করতে সাহায্য করেন। তিনি শুধু সময়টা মাপতে চেয়েছিলেন। কিন্তু এত সব ফিচার, মেনুর ভেতর আরও মেনু, আর ট্যাবলেটেও সংখ্যাগুলো এত ছোট! মা প্রায়ই ভুল বোতাম টিপে ফেলতেন। তারপর আমাকে ফোন করে ডেকে পাঠাতেন।",
+    "storySimplify": "তাই একে একে অনেক কিছু বাদ দিলাম। তারপর আরও কিছু বাদ দিলাম।",
+    "storyFractions": "সেকেন্ডের ভগ্নাংশ? চোখ ধাঁধিয়ে যায়, আর ওদের কাজেও লাগে না।",
+    "storyHours": "ঘণ্টা? এক ঘণ্টার বেশি ব্যায়াম করা বাবার পক্ষে বেশ কষ্টের।",
+    "storyButtons": "শেষে রইল শুধু বড় বড় সংখ্যা আর দুটো বোতাম।",
+    "storyToday": "এখন মা রোজ এই স্টপওয়াচে বাবার ব্যায়ামের সময় মাপেন। ব্যায়াম শেষে বাবা দেখেন আজ কতক্ষণ করতে পেরেছেন। নিজের ওপর বেশ গর্ব হয় তাঁর।",
+    "storyClosing": "বয়স্ক মানুষরা যাতে সহজে ঠিক বোতামটা টিপতে পারেন আর ব্যায়াম করতে করতেও সংখ্যাগুলো স্পষ্ট দেখতে পান, সে জন্য স্টপওয়াচটা যতটা পেরেছি সহজ রেখেছি।",
+    "name": "বাংলা",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "start": "শুরু",
+    "pause": "বিরতি",
+    "reset": "রিসেট",
+    "usage": "সময় মিনিট ও সেকেন্ডে দেখানো হয়। রিসেট করার আগে বিরতি দিন। চালিয়ে যেতে শুরু চাপুন। 99:59 এ থামবে।",
+    "clock": "স্ক্রিন লক বা অ্যাপ বদলের পর ফিরে এলে ডিভাইসের ঘড়ি থেকে সময় হিসাব করা হয়। ঘড়ি বদলালে ফল বদলাতে পারে।",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+  },
+  "id": {
+    "storyTitle": "Cerita di balik stopwatch ini",
+    "storyIntro": "Menurut Anda stopwatch ini terlalu sederhana? Saya membuatnya khusus untuk Ibu.",
+    "storyTrouble": "Setiap hari Ibu membantu Ayah melakukan latihan rehabilitasi. Ibu hanya ingin mencatat waktunya. Tapi fiturnya banyak sekali, di dalam menu masih ada menu lagi, dan bahkan di tablet pun angkanya terlalu kecil. Ibu sering salah pencet, lalu menelepon saya untuk minta datang membantu.",
+    "storySimplify": "Jadi saya mulai mengurangi fiturnya. Lalu saya kurangi lagi.",
+    "storyFractions": "Pecahan detik? Bikin mata lelah dan mereka pun tak membutuhkannya.",
+    "storyHours": "Jam? Latihan lebih dari satu jam terlalu berat buat Ayah.",
+    "storyButtons": "Akhirnya tinggal angka yang besar-besar dan dua tombol.",
+    "storyToday": "Sekarang Ibu memakai stopwatch ini setiap hari untuk mengukur lama latihan Ayah. Setelah selesai, Ayah melihat berapa lama ia berhasil berlatih hari itu. Ia bangga sekali.",
+    "storyClosing": "Ini stopwatch paling sederhana yang bisa saya buat agar orang lanjut usia tidak mudah salah pencet dan bisa melihat angkanya dengan jelas sambil berlatih.",
+    "name": "Bahasa Indonesia",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "start": "Mulai",
+    "pause": "Jeda",
+    "reset": "Atur ulang",
+    "usage": "Menit dan detik. Jeda sebelum mengatur ulang. Tekan Mulai untuk melanjutkan. Berhenti pada 99:59.",
+    "clock": "Setelah layar dikunci atau aplikasi diganti, waktu dihitung kembali berdasarkan jam perangkat. Mengubah jam memengaruhi hasil.",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+  },
+  "vi": {
+    "storyTitle": "Câu chuyện về chiếc đồng hồ bấm giờ này",
+    "storyIntro": "Bạn thấy chiếc đồng hồ này đơn giản quá mức phải không? Tôi làm riêng cho mẹ tôi đấy.",
+    "storyTrouble": "Ngày nào mẹ cũng giúp bố tập phục hồi chức năng. Mẹ chỉ muốn bấm giờ cho bố, mà nào là đủ thứ tính năng, nào là hết lớp menu này đến lớp menu khác. Ngay cả trên máy tính bảng, các con số vẫn quá nhỏ. Mẹ cứ bấm nhầm rồi lại gọi điện bảo tôi sang giúp.",
+    "storySimplify": "Thế là tôi bỏ bớt tính năng. Rồi lại bỏ bớt nữa.",
+    "storyFractions": "Phần lẻ của giây ư? Nhìn hoa cả mắt mà bố mẹ cũng chẳng dùng đến.",
+    "storyHours": "Còn giờ thì sao? Tập hơn một tiếng là quá sức với bố rồi.",
+    "storyButtons": "Cuối cùng chỉ còn lại những con số thật to và hai nút bấm.",
+    "storyToday": "Giờ đây, ngày nào mẹ cũng dùng chiếc đồng hồ này để bấm giờ cho bố tập. Tập xong, nhìn xem hôm nay mình tập được bao lâu, bố thấy tự hào lắm.",
+    "storyClosing": "Tôi đã làm chiếc đồng hồ này đơn giản hết mức có thể để người lớn tuổi ít bấm nhầm và vẫn nhìn rõ các con số ngay cả khi đang tập.",
+    "name": "Tiếng Việt",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "start": "Bắt đầu",
+    "pause": "Tạm dừng",
+    "reset": "Đặt lại",
+    "usage": "Hiển thị phút và giây. Tạm dừng trước khi đặt lại. Nhấn Bắt đầu để tiếp tục. Đồng hồ dừng ở 99:59.",
+    "clock": "Sau khi khóa màn hình hoặc chuyển ứng dụng, thời gian được tính lại theo đồng hồ thiết bị. Đổi giờ sẽ ảnh hưởng đến kết quả.",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+  },
+  "th": {
+    "storyTitle": "เรื่องเล่าของนาฬิกาจับเวลาเรือนนี้",
+    "storyIntro": "คิดว่านาฬิกาจับเวลาเรือนนี้เรียบง่ายเกินไปหน่อยไหมครับ ผมตั้งใจทำให้แม่ใช้โดยเฉพาะเลยครับ",
+    "storyTrouble": "แม่ช่วยพ่อทำกายภาพบำบัดทุกวัน แม่แค่อยากจับเวลาให้พ่อ แต่ฟังก์ชันก็เยอะ เมนูก็ซ้อนกันหลายชั้น ขนาดใช้แท็บเล็ตตัวเลขก็ยังเล็กไป แม่เลยกดผิดบ่อย ๆ แล้วก็ต้องโทรตามผมไปช่วย",
+    "storySimplify": "ผมเลยตัดฟังก์ชันออกทีละอย่าง แล้วก็ตัดออกอีก",
+    "storyFractions": "เศษวินาทีเหรอครับ ดูแล้วตาลาย แถมพ่อกับแม่ก็ไม่ได้ใช้",
+    "storyHours": "แล้วชั่วโมงล่ะ แค่ออกกำลังกายเกินหนึ่งชั่วโมงพ่อก็ไม่ไหวแล้วครับ",
+    "storyButtons": "สุดท้ายก็เหลือแค่ตัวเลขใหญ่ ๆ กับปุ่มสองปุ่ม",
+    "storyToday": "ตอนนี้แม่ใช้นาฬิกาเรือนนี้จับเวลาให้พ่อทำกายภาพทุกวัน พอเสร็จแล้วพ่อก็จะดูว่าวันนี้ตัวเองทำได้นานแค่ไหน เห็นแล้วก็ภูมิใจไม่น้อยเลยครับ",
+    "storyClosing": "นี่คงเป็นนาฬิกาจับเวลาที่เรียบง่ายที่สุดเท่าที่ผมจะทำได้ เพื่อให้ผู้สูงอายุกดผิดได้ยากและมองเห็นตัวเลขชัดแม้ตอนกำลังออกกำลังกาย",
+    "name": "ไทย",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "start": "เริ่ม",
+    "pause": "หยุดพัก",
+    "reset": "รีเซ็ต",
+    "usage": "แสดงนาทีและวินาที หยุดพักก่อนรีเซ็ต กดเริ่มเพื่อจับเวลาต่อ นาฬิกาจะหยุดที่ 99:59",
+    "clock": "เมื่อกลับมาหลังล็อกหน้าจอหรือสลับแอป ระบบจะคำนวณเวลาจากนาฬิกาของอุปกรณ์ การเปลี่ยนเวลาส่งผลต่อค่าที่แสดง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+
+// Version history in Help.
+for (const [code, labels] of Object.entries({
+  "en": {
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry."
+  },
+  "zh-TW": {
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。"
+  },
+  "zh-CN": {
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。"
+  },
+  "ja": {
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。"
+  },
+  "ko": {
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요."
+  },
+  "es": {
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial."
+  },
+  "pt": {
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente."
+  },
+  "fr": {
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique."
+  },
+  "de": {
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut."
+  },
+  "it": {
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia."
+  },
+  "ru": {
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий."
+  },
+  "tr": {
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın."
+  },
+  "ar": {
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا."
+  },
+  "hi": {
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।"
+  },
+  "bn": {
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।"
+  },
+  "id": {
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi."
+  },
+  "vi": {
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản."
+  },
+  "th": {
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
+  }
+})) Object.assign(messages[code],labels);
+
+for (const [code, labels] of Object.entries({
+  "en": { "moreApps": "More apps by TaiOne ↗", "moreAppsLabel": "More apps by TaiOne (opens in a new tab)" },
+  "zh-TW": { "moreApps": "查看 TaiOne 的其他應用程式 ↗", "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開新分頁）" },
+  "zh-CN": { "moreApps": "查看 TaiOne 的其他应用 ↗", "moreAppsLabel": "查看 TaiOne 的其他应用（在新标签页中打开）" },
+  "ja": { "moreApps": "TaiOne の他のアプリを見る ↗", "moreAppsLabel": "TaiOne の他のアプリを見る（新しいタブで開く）" },
+  "ko": { "moreApps": "TaiOne의 다른 앱 보기 ↗", "moreAppsLabel": "TaiOne의 다른 앱 보기 (새 탭에서 열기)" },
+  "es": { "moreApps": "Más aplicaciones de TaiOne ↗", "moreAppsLabel": "Más aplicaciones de TaiOne (se abre en una pestaña nueva)" },
+  "pt": { "moreApps": "Mais aplicativos de TaiOne ↗", "moreAppsLabel": "Mais aplicativos de TaiOne (abre em uma nova aba)" },
+  "fr": { "moreApps": "Autres applications de TaiOne ↗", "moreAppsLabel": "Autres applications de TaiOne (s’ouvre dans un nouvel onglet)" },
+  "de": { "moreApps": "Weitere Apps von TaiOne ↗", "moreAppsLabel": "Weitere Apps von TaiOne (öffnet in einem neuen Tab)" },
+  "it": { "moreApps": "Altre app di TaiOne ↗", "moreAppsLabel": "Altre app di TaiOne (si apre in una nuova scheda)" },
+  "ru": { "moreApps": "Другие приложения от TaiOne ↗", "moreAppsLabel": "Другие приложения от TaiOne (откроется в новой вкладке)" },
+  "tr": { "moreApps": "TaiOne’ın diğer uygulamaları ↗", "moreAppsLabel": "TaiOne’ın diğer uygulamaları (yeni sekmede açılır)" },
+  "ar": { "moreApps": "تطبيقات أخرى من TaiOne ↗", "moreAppsLabel": "تطبيقات أخرى من TaiOne (يفتح في علامة تبويب جديدة)" },
+  "hi": { "moreApps": "TaiOne के अन्य ऐप देखें ↗", "moreAppsLabel": "TaiOne के अन्य ऐप देखें (नए टैब में खुलेगा)" },
+  "bn": { "moreApps": "TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗", "moreAppsLabel": "TaiOne-এর অন্যান্য অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)" },
+  "id": { "moreApps": "Aplikasi lain dari TaiOne ↗", "moreAppsLabel": "Aplikasi lain dari TaiOne (terbuka di tab baru)" },
+  "vi": { "moreApps": "Xem thêm ứng dụng của TaiOne ↗", "moreAppsLabel": "Xem thêm ứng dụng của TaiOne (mở trong thẻ mới)" },
+  "th": { "moreApps": "ดูแอปอื่นของ TaiOne ↗", "moreAppsLabel": "ดูแอปอื่นของ TaiOne (เปิดในแท็บใหม่)" }
+})) Object.assign(messages[code],labels);
+
+for (const [code, labels] of Object.entries({
+  "en": { "share": "Share this app", "shareCopied": "Link copied!", "shareManual": "Copy link:" },
+  "zh-TW": { "share": "分享這個碼表", "shareCopied": "已複製連結！", "shareManual": "請複製連結：" },
+  "zh-CN": { "share": "分享这个秒表", "shareCopied": "已复制链接！", "shareManual": "请复制链接：" },
+  "ja": { "share": "このアプリを共有", "shareCopied": "リンクをコピーしました", "shareManual": "リンクをコピー：" },
+  "ko": { "share": "이 앱 공유하기", "shareCopied": "링크가 복사되었습니다", "shareManual": "링크 복사:" },
+  "es": { "share": "Compartir esta app", "shareCopied": "¡Enlace copiado!", "shareManual": "Copia el enlace:" },
+  "pt": { "share": "Compartilhar este app", "shareCopied": "Link copiado!", "shareManual": "Copie o link:" },
+  "fr": { "share": "Partager cette app", "shareCopied": "Lien copié !", "shareManual": "Copiez le lien :" },
+  "de": { "share": "Diese App teilen", "shareCopied": "Link kopiert!", "shareManual": "Link kopieren:" },
+  "it": { "share": "Condividi questa app", "shareCopied": "Link copiato!", "shareManual": "Copia il link:" },
+  "ru": { "share": "Поделиться приложением", "shareCopied": "Ссылка скопирована!", "shareManual": "Скопируйте ссылку:" },
+  "tr": { "share": "Bu uygulamayı paylaş", "shareCopied": "Bağlantı kopyalandı!", "shareManual": "Bağlantıyı kopyalayın:" },
+  "ar": { "share": "مشاركة هذا التطبيق", "shareCopied": "تم نسخ الرابط!", "shareManual": "انسخ الرابط:" },
+  "hi": { "share": "इस ऐप को साझा करें", "shareCopied": "लिंक कॉपी हो गया!", "shareManual": "लिंक कॉपी करें:" },
+  "bn": { "share": "এই অ্যাপটি শেয়ার করুন", "shareCopied": "লিংক কপি হয়েছে!", "shareManual": "লিংক কপি করুন:" },
+  "id": { "share": "Bagikan aplikasi ini", "shareCopied": "Tautan disalin!", "shareManual": "Salin tautan:" },
+  "vi": { "share": "Chia sẻ ứng dụng này", "shareCopied": "Đã sao chép liên kết!", "shareManual": "Sao chép liên kết:" },
+  "th": { "share": "แชร์แอปนี้", "shareCopied": "คัดลอกลิงก์แล้ว!", "shareManual": "คัดลอกลิงก์:" }
+})) Object.assign(messages[code],labels);
+
+// R034: emphasize key actions and conditions in Help paragraphs across all 18 languages.
+for (const [code, labels] of Object.entries({
+  "en": {
+    "usage": "Minutes and seconds. **Pause before resetting.** Press **Start** to resume. Stops at **99:59**.",
+    "clock": "After screen lock or switching apps, the display catches up using the **device clock**. Changing that clock affects the result.",
+    "installApple": "In Safari, tap **Share → Add to Home Screen → Add**.",
+    "installAndroid": "In Chrome, open the **⋮** menu and choose **Install** or **Add to Home screen**. Follow the prompts.",
+    "browserUpdates": "Your browser **checks for updates** when you open this page.",
+    "downloadHelp": "Save the current version as an **offline HTML file**. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file **never updates itself**, even online. Download it again for a newer version."
+  },
+  "zh-TW": {
+    "usage": "左邊是分鐘，右邊是秒。**暫停後**，按「**開始**」接著計時，或按「**歸零**」清除。到 **99:59** 自動停止。",
+    "clock": "鎖定螢幕或切換 App 後，回來時會依**裝置時間**補算。調整系統時間會影響讀數。",
+    "installApple": "在 Safari 點「**分享**」→「**加入主畫面**」→「**加入**」。",
+    "installAndroid": "在 Chrome 點「**⋮**」，選擇「**安裝**」或「**加到主畫面**」，再依畫面提示操作。",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會**自動檢查並套用新版**。",
+    "downloadHelp": "另存目前版本為**離線 HTML**。下載**不會更新主畫面版**。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML **即使連網也不會自動更新**。想用新版時，請重新下載。"
+  },
+  "zh-CN": {
+    "usage": "左边是分钟，右边是秒。**暂停后**，按“**开始**”继续计时，或按“**归零**”清除。到 **99:59** 自动停止。",
+    "clock": "锁屏或切换应用后，返回时会按照**设备时间**补算。调整系统时间会影响读数。",
+    "installApple": "在 Safari 中点“**分享**”→“**添加到主屏幕**”→“**添加**”。",
+    "installAndroid": "在 Chrome 中点按“**⋮**”，选择“**安装**”或“**添加到主屏幕**”，再按提示操作。",
+    "browserUpdates": "浏览器每次打开时**自动检查并更新**。",
+    "downloadHelp": "将当前版本另存为**离线 HTML**。下载**不会更新已安装的应用**。更新后请重新下载。",
+    "fixedVersion": "离线 HTML **即使联网也不会自动更新**。想用新版时，请重新下载。"
+  },
+  "ja": {
+    "usage": "分と秒を表示します。**一時停止**してから**リセット**するか、**開始**を押して続けます。**99:59** で止まります。",
+    "clock": "画面ロックやアプリ切り替えの後は**端末の時計**で経過時間を再計算します。時刻の変更は計測に影響します。",
+    "installApple": "Safari で「**共有**」→「**ホーム画面に追加**」→「**追加**」。",
+    "installAndroid": "Chrome で「**⋮**」をタップし、「**インストール**」または「**ホーム画面に追加**」を選んで画面の指示に従います。",
+    "browserUpdates": "ブラウザでは開くたびに**自動で更新を確認**します。",
+    "downloadHelp": "現在の版を**オフライン用 HTML** として保存します。**インストール版は更新されません**。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルは**オンラインでも自動更新されません**。新版を使うには再度ダウンロードしてください。"
+  },
+  "ko": {
+    "usage": "분과 초를 표시합니다. **일시 정지**한 뒤 **시작**을 눌러 계속하거나 **초기화**하세요. **99:59**에 멈춥니다.",
+    "clock": "화면 잠금이나 앱 전환 후에는 **기기 시계**로 시간을 다시 계산합니다. 기기 시간을 바꾸면 기록에 영향을 줍니다.",
+    "installApple": "Safari에서 **공유 → 홈 화면에 추가 → 추가**를 탭하세요.",
+    "installAndroid": "Chrome에서 **⋮** 메뉴를 열고 **설치** 또는 **홈 화면에 추가**를 선택한 다음 화면 안내를 따르세요.",
+    "browserUpdates": "브라우저에서는 열 때마다 **자동으로 업데이트를 확인**합니다.",
+    "downloadHelp": "현재 버전을 **오프라인 HTML**로 저장합니다. **설치된 앱은 업데이트되지 않습니다.** 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 **자동으로 업데이트되지 않습니다.** 새 버전을 쓰려면 다시 다운로드하세요."
+  }
+})) Object.assign(messages[code],labels);
+
+for (const t of Object.values(messages)) {
+  if (!t.updates.includes('**')) t.updates = t.updates.replace(t.checkUpdate, '**' + t.checkUpdate + '**');
+  if (!t.usage.includes('**')) t.usage = t.usage.replace('99:59', '**99:59**');
+  if (!t.downloadHelp.includes('**')) t.downloadHelp = t.downloadHelp.replace('HTML', '**HTML**');
+  if (!t.fixedVersion.includes('**')) t.fixedVersion = t.fixedVersion.replace('HTML', '**HTML**');
+  if (!t.installApple.includes('**')) t.installApple = t.installApple.replace('Safari', '**Safari**');
+  if (!t.installAndroid.includes('**')) t.installAndroid = t.installAndroid.replace('Chrome', '**Chrome**');
+}
+</script>
+<script>
+// Generated by tools/home.mjs from tools/directory-names.json.
+const homeNames = {
+  "en": "Simple stopwatch",
+  "zh-TW": "極簡碼表",
+  "zh-CN": "简易秒表",
+  "ja": "シンプルなストップウォッチ",
+  "ko": "간편 스톱워치",
+  "es": "Cronómetro sencillo",
+  "pt": "Cronômetro simples",
+  "fr": "Chronomètre simple",
+  "de": "Einfache Stoppuhr",
+  "it": "Cronometro semplice",
+  "ru": "Простой секундомер",
+  "tr": "Basit kronometre",
+  "ar": "ساعة إيقاف بسيطة",
+  "hi": "सरल स्टॉपवॉच",
+  "bn": "সহজ স্টপওয়াচ",
+  "id": "Stopwatch sederhana",
+  "vi": "Đồng hồ bấm giờ đơn giản",
+  "th": "นาฬิกาจับเวลาแบบง่าย"
+};
+
+function updateInstallName(code) {
+  const name = homeNames[code];
+  document.title = name;
+  for (const meta of document.querySelectorAll('meta[name="apple-mobile-web-app-title"],meta[name="application-name"]')) {
+    meta.content = name;
+  }
+  const link = document.getElementById('installManifest');
+  if (!link || location.protocol === 'file:') return;
+  const url = code === 'en' ? './manifest.webmanifest' : './manifest-' + code + '.webmanifest';
+  if (link.getAttribute('href') !== url) link.setAttribute('href', url);
+}
+</script>
+<script>
+'use strict';
+
+const LIMIT = 5999000;
+
+function restore(raw) {
+  if (!raw) return { elapsed: 0, since: null };
+  try {
+    const { elapsed, since } = JSON.parse(raw);
+    if (Number.isSafeInteger(elapsed) && elapsed >= 0 && elapsed <= LIMIT &&
+        (since === null || (Number.isSafeInteger(since) && since >= 0))) {
+      return { elapsed, since };
+    }
+  } catch {}
+  return { elapsed: 0, since: null };
+}
+
+function elapsedAt(watch, now) {
+  const delta = watch.since === null ? 0 : Math.max(0, now - watch.since);
+  return Math.min(LIMIT, watch.elapsed + delta);
+}
+
+function transition(watch, action, now) {
+  const elapsed = elapsedAt(watch, now);
+  if (action === 'reset' && watch.since === null) return restore(null);
+  if (elapsed === LIMIT) return watch.since === null ? watch : { elapsed, since: null };
+  if (action !== 'toggle') return watch;
+  return { elapsed, since: watch.since === null ? now : null };
+}
+
+function formatTime(ms) {
+  const seconds = Math.floor(ms / 1000);
+  const pair = n => String(n).padStart(2, '0');
+  return pair(Math.floor(seconds / 60)) + ':' + pair(seconds % 60);
+}
+
+if (typeof module !== 'undefined') module.exports = { restore, elapsedAt, transition, formatTime, LIMIT };
+
+function setRichText(node, text) {
+  if (!text || !text.includes('**')) {
+    node.textContent = text || '';
+    return;
+  }
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  const nodes = [];
+  for (const part of parts) {
+    if (!part) continue;
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      const strong = document.createElement('strong');
+      strong.textContent = part.slice(2, -2);
+      nodes.push(strong);
+    } else {
+      nodes.push(document.createTextNode(part));
+    }
+  }
+  node.replaceChildren(...nodes);
+}
+
+let watch;
+if (typeof document !== 'undefined') {
+  const el = id => document.getElementById(id);
+  const storageKey = 'webSimpleStopwatch.language';
+  const language = el('language');
+  const dialog = document.querySelector('dialog');
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { choice ||= matchLanguage(localStorage.getItem('archive:webSimpleStopwatch:v014:' + storageKey)); } catch {}
+  el('version').textContent = RELEASE;
+  language.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+
+  function translate() {
+    const code = choice || detectLanguage(navigator.languages, navigator.language);
+    const t = messages[code];
+    document.documentElement.lang = code;
+    updateInstallName(code);
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    language.options[0].textContent = t.auto;
+    language.value = choice || 'auto';
+    for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
+    el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
+    for (const node of document.querySelectorAll('[data-text]')) setRichText(node, t[node.dataset.text]);
+    render();
+  }
+  language.onchange = () => {
+    choice = matchLanguage(language.value);
+    try {
+      if (choice) localStorage.setItem('archive:webSimpleStopwatch:v014:' + storageKey, choice);
+      else localStorage.removeItem('archive:webSimpleStopwatch:v014:' + storageKey);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null,'',url);
+    }
+    translate();
+  };
+  window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
+  el('help').onclick = () => {
+    const shareStatus = el('shareStatus');
+    if (shareStatus) shareStatus.textContent = '';
+    dialog.showModal();
+  };
+  const shareButton = el('share');
+  if (shareButton) {
+    shareButton.onclick = async () => {
+      const code = document.documentElement.lang;
+      const t = messages[code] || messages.en;
+      const status = el('shareStatus');
+      const url = 'https://peterkuo.github.io/simple-stopwatch/' + (choice ? '?lang=' + encodeURIComponent(choice) : '');
+      status.textContent = '';
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: document.title, url });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(url);
+          status.textContent = t.shareCopied;
+          return;
+        } catch {}
+      }
+      status.textContent = t.shareManual + ' ' + url;
+    };
+  }
+
+  // Both numeral sets keep the same horizontal positions and stroke weight.
+  const glyphs = [
+    'M0 29C0 -10 56 -10 56 29V67C56 106 0 106 0 67Z',
+    'M3 21L31 0V96M5 96H56',
+    'M1 23C5 -10 56 -7 56 24Q56 37 41 51L0 92V96H56',
+    'M2 12C14 -8 54 -4 54 23Q54 46 28 46H20M28 46C68 46 64 96 28 96Q9 96 0 81',
+    'M44 96V0H40L0 65V68H56',
+    'M53 0H6L3 43C18 32 56 32 56 66C56 100 14 105 0 83',
+    'M48 4C20 -9 0 12 0 44V69C0 105 56 105 56 69C56 33 0 33 0 69',
+    'M0 0H56L14 96',
+    'M28 46C-5 46 -5 0 28 0C61 0 61 46 28 46C-9 46 -9 96 28 96C65 96 65 46 28 46Z',
+    'M8 92C36 105 56 84 56 52V27C56 -9 0 -9 0 27C0 63 56 63 56 27'
+  ];
+  // Longer stems for portrait layouts, with circular ends and colon dots.
+  const tallGlyphs = [
+    'M0 29C0 -10 56 -10 56 29V107C56 146 0 146 0 107Z',
+    'M3 22L31 0V136M5 136H56',
+    'M0 28C0 -10 56 -10 56 28Q56 45 43 68L0 133V136H56',
+    'M2 15C15 -11 54 -3 54 28V36Q54 66 28 66H20M28 66Q56 66 56 96V106C56 139 15 148 0 120',
+    'M44 136V0H40L0 90V94H56',
+    'M53 0H6L3 62C21 46 56 51 56 87V106C56 140 13 148 0 118',
+    'M48 5C19 -11 0 13 0 44V107C0 146 56 146 56 107V94C56 56 0 56 0 94',
+    'M0 0H56L14 136',
+    'M28 66Q3 66 3 38V27C3 -9 53 -9 53 27V38Q53 66 28 66Q0 66 0 94V107C0 146 56 146 56 107V94Q56 66 28 66Z',
+    'M8 131C37 147 56 123 56 92V29C56 -10 0 -10 0 29V42C0 80 56 80 56 42'
+  ];
+  const face = document.querySelector('.face');
+  const display = el('digits');
+  const digits = display.querySelectorAll('path');
+  const dots = display.querySelectorAll('circle');
+  let numerals;
+  const reset = el('reset');
+  const toggle = el('toggle');
+  const key = 'webSimpleStopwatch.time.v1' + (location.protocol === 'file:' ? location.pathname : '');
+  watch = restore(null);
+  try { watch = restore(localStorage.getItem('archive:webSimpleStopwatch:v014:' + key)); } catch {}
+  let timer;
+  let wakeLock;
+  let requesting = false;
+
+  async function syncWakeLock() {
+    if (!navigator.wakeLock || requesting) return;
+    if (watch.since === null || document.hidden) {
+      const lock = wakeLock;
+      wakeLock = null;
+      await lock?.release().catch(() => {});
+    } else if (!wakeLock || wakeLock.released) {
+      requesting = true;
+      try {
+        wakeLock = await navigator.wakeLock.request('screen');
+      } catch {} finally { requesting = false; }
+      if (watch.since === null || document.hidden) syncWakeLock();
+    }
+  }
+
+  function render() {
+    const tall = face.clientWidth <= face.clientHeight;
+    if (numerals !== (tall ? tallGlyphs : glyphs)) {
+      numerals = tall ? tallGlyphs : glyphs;
+      display.setAttribute('viewBox', tall ? '0 0 362 158' : '0 0 362 118');
+      dots[0].setAttribute('cy', tall ? 47 : 36);
+      dots[1].setAttribute('cy', tall ? 111 : 82);
+      draw(elapsedAt(watch, Date.now()));
+    }
+    const t = messages[document.documentElement.lang];
+    const running = watch.since !== null;
+    toggle.classList.toggle('running', running);
+    toggle.disabled = watch.elapsed === LIMIT;
+    reset.disabled = running || watch.elapsed === 0;
+    el('action').textContent = running ? t.pause : t.start;
+    for (const button of [reset, toggle]) {
+      const label = button.querySelector('span');
+      label.style.fontSize = '';
+      if (label.offsetWidth > button.clientWidth * .82) {
+        label.style.fontSize = (button.clientWidth * .82 / label.offsetWidth) + 'em';
+      }
+    }
+  }
+
+  function draw(ms) {
+    const time = formatTime(ms);
+    el('value').textContent = time;
+    const numbers = time.replace(':','');
+    digits.forEach((path, i) => path.setAttribute('d', numerals[numbers[i]]));
+  }
+
+  // The timeout only schedules paint. Time derives from the saved start instant.
+  function update(action) {
+    clearTimeout(timer);
+    const now = Date.now();
+    const next = transition(watch, action, now);
+    if (next !== watch) {
+      watch = next;
+      try { localStorage.setItem('archive:webSimpleStopwatch:v014:' + key, JSON.stringify(watch)); } catch {}
+      render();
+    }
+    const ms = elapsedAt(watch, now);
+    draw(ms);
+    if (next.elapsed === LIMIT && wakeLock) syncWakeLock();
+    if (watch.since !== null && !document.hidden) {
+      timer = setTimeout(() => update(), 1000 - ms % 1000);
+    }
+  }
+  function operate(action) {
+    update(action);
+    syncWakeLock();
+  }
+  toggle.onclick = () => operate('toggle');
+  reset.onclick = () => operate('reset');
+  window.addEventListener('keydown', event => {
+    if (event.repeat && (event.key === 'Enter' || event.key === ' ') &&
+        (event.target === toggle || event.target === reset)) event.preventDefault();
+  });
+  window.addEventListener('resize', render);
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    try { watch = restore(localStorage.getItem('archive:webSimpleStopwatch:v014:' + key)); } catch {}
+    render();
+    operate();
+  });
+  document.addEventListener('visibilitychange', () => operate());
+  window.addEventListener('storage', event => {
+    if (event.key !== key) return;
+    watch = restore(event.newValue);
+    render();
+    operate();
+  });
+  translate();
+  operate();
+}
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'webSimpleStopwatch-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
