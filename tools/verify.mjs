@@ -172,6 +172,7 @@ test('the readout always has two minute digits and two second digits', () => {
 test('reset is locked while running, and pause retains fractional seconds', () => {
   const running = transition(empty, 'toggle', 1000);
   assert.equal(transition(running, 'reset', 1500), running);
+  assert.deepEqual(transition(running, 'toggle', 1600), empty);
   const paused = transition(running, 'toggle', 60999);
   assert.equal(formatTime(elapsedAt(paused, 90000)), '00:59');
   const resumed = transition(paused, 'toggle', 90000);
@@ -412,4 +413,20 @@ test('R037 from=webApps overrides standalone mode and uses browser cache', async
   assert.equal(elements.update.hidden, true);
   assert.equal(hint.dataset.text, 'browserUpdates');
   assert.equal(scripts.length, 1);
+});
+
+test('v016 REVIEW fixes: Help hierarchy, LICENSE new-tab, colon state and Space/R shortcuts', () => {
+  const html = read('index.html');
+  const offline = read('offline.html');
+  const css = read('style.css');
+  const app = read('app.js');
+  assert.match(html, /<a href="\.\/LICENSE" target="_blank" rel="noopener noreferrer" dir="ltr">/);
+  assert.match(html, /class="story"[\s\S]*?<details id="advanced">[\s\S]*?id="update"[\s\S]*?id="offline"[\s\S]*?id="versions"[\s\S]*?<\/details>/);
+  assert.doesNotMatch(offline, /id="advanced"/);
+  assert.match(html, /<g class="colon"/);
+  assert.match(css, /#digits\.running \.colon/);
+  assert.match(css, /#digits\.paused \.colon/);
+  assert.match(css, /#offline \.shortcut-hint\s*\{\s*display:\s*none;\s*\}/);
+  assert.match(app, /event\.code\s*===\s*'Space'/);
+  assert.match(app, /event\.code\s*===\s*'KeyR'/);
 });

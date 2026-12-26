@@ -111,6 +111,19 @@ async function runBrowserSmoke() {
         await page.keyboard.press('Escape');
         const dialogClosed = await page.evaluate(() => !document.querySelector('dialog').open);
         if (!dialogClosed) failures.push('[desktop] Escape did not close help');
+        await page.focus('#help');
+        await page.keyboard.press('Space');
+        const spaceStarted = await page.evaluate(() =>
+          !document.querySelector('dialog').open && document.getElementById('toggle').classList.contains('running'));
+        if (!spaceStarted) failures.push('[desktop] Space while #help focused should start timer without reopening Help');
+        await page.waitForTimeout(1150);
+        await page.keyboard.press('Space');
+        const spacePaused = await page.evaluate(() =>
+          !document.getElementById('toggle').classList.contains('running') && document.getElementById('value').textContent !== '00:00');
+        if (!spacePaused) failures.push('[desktop] Space did not pause timer');
+        await page.keyboard.press('r');
+        const rReset = await page.textContent('#value');
+        if (rReset !== '00:00') failures.push(`[desktop] R shortcut did not reset timer (${rReset})`);
       }
       await page.close();
     }

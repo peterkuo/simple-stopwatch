@@ -91,6 +91,13 @@ small { font-size: clamp(.88rem, 1.8vmin, 1.08rem); font-weight: 500; }
   margin-block-end: min(19cqw, 10cqh);
 }
 #digits { display: block; width: 100%; }
+#digits .colon { transition: opacity 180ms ease; }
+#digits.paused .colon { opacity: .45; }
+#digits.running .colon { animation: colonPulse 1s ease-in-out infinite; }
+@keyframes colonPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .38; }
+}
 #value {
   position: absolute;
   width: 1px;
@@ -174,8 +181,8 @@ small { font-size: clamp(.88rem, 1.8vmin, 1.08rem); font-weight: 500; }
 }
 @media (max-height: 500px) {
   main { padding-top: calc(var(--clear-top) + 10px); }
-  header { height: 38px; }
-  #help { font-size: 18px; }
+  header { min-height: var(--tap-min); }
+  #help { width: var(--tap-min); height: var(--tap-min); font-size: 18px; }
 }
 dialog {
   width: min(92vw, 32rem);
@@ -280,6 +287,23 @@ select, #update, #offline {
   font-weight: 600;
 }
 #offline small { color: var(--ink-muted); font-weight: 500; }
+@media (hover: none), (pointer: coarse) {
+  #offline .shortcut-hint { display: none; }
+}
+#advanced {
+  margin-block: 1rem;
+  border-top: 1px solid var(--line);
+  padding-top: .25rem;
+}
+#advanced > summary {
+  display: list-item;
+  padding-block: 12px;
+  min-height: var(--tap-min);
+  font-weight: 600;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+#advanced[open] > summary { color: var(--ink); }
 @media (hover: hover) {
   #share:hover { filter: brightness(1.06); }
   select:hover, #update:hover, #offline:hover { border-color: var(--accent); }

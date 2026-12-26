@@ -1,5 +1,25 @@
 # webSimpleStopwatch 接手紀錄
 
+## v016 · 依 REVIEW.md 完成 Top 3 與關鍵 Bug 修繕（2026-12-26）
+
+- 基準：`v015`。編版 `version.js` → `v016` 並以 `node tools/offline.mjs` 重建 `offline.html`（主畫面 `<main>` 雙鍵與憲法結構零變動）。
+- **已完成**：
+  - **桌機全域鍵盤控制與防焦點誤觸（`app.js`）**：當 `<dialog>` 未開啟且焦點不在表單元件時，全域支援 `Space` 開始／暫停（即使焦點留在 `#help` 或 `#reset` 亦攔截 `preventDefault()`，徹底解決關掉說明後按空白鍵重開說明的問題）；新增 `R` 鍵僅於停錶且有讀數（`watch.since === null && watch.elapsed > 0`）時觸發歸零。
+  - **「？」資訊層級收斂與修補 `./LICENSE` PWA 死胡同（`index.html`、`style.css`、`locales.js`、`tools/offline.mjs`）**：
+    - `<footer>` 內 `./LICENSE` 連結補上 `target="_blank" rel="noopener noreferrer"`，避免獨立安裝視窗點開純文字授權檔後無法返回（同步調整 `tools/offline.mjs` 正則使離線單檔仍轉為內嵌 `<details>`）。
+    - 重排 `<dialog>` 內容順序為「分享 → 語言 → 操作說明 → iPhone / Android 安裝指南 → 媽媽陪爸爸復健的故事 → 預設折疊 `<details id="advanced">`（收納更新、離線下載與歷史版本）→ 頁尾授權」，並補齊 18 語 `advanced` 鍵值；透過 `@media (hover: none), (pointer: coarse)` 於觸控裝置隱藏 `Ctrl+S · ⌘S` 提示。
+    - 修正 `@media (max-height: 500px)` 下 `header` 與 `#help` 高度不一致，統一為 `--tap-min`（`44px`）。
+  - **狀態一致與遠距辨識度（`app.js`、`style.css`、`index.html`）**：
+    - 未滿 1 秒（`< 1000ms`）就暫停時自動歸零，消除畫面顯示 `00:00` 卻亮起珊瑚紅歸零鍵的認知矛盾（`>= 1000ms` 仍完整保留毫秒）。
+    - 計時進行中讓 `#digits .colon` 兩顆冒號輕微呼吸明暗切換（遵守 `prefers-reduced-motion: reduce`），暫停時降為 `0.45` 透明度，遠距一眼分辨運行與暫停態。
+- **已驗證**：
+  - `node tools/offline.mjs` 重建離線單檔通過。
+  - `node --check app.js site.js download.js locales.js sw.js version.js versions.js home-names.js` 全數通過。
+  - `node --test tools/verify.mjs` **27/27 通過**（新增 v016 修繕靜態／邏輯檢核與 `< 1s` 暫停測試）。
+  - `webapp-kit/tools/stability-lint.mjs simple-stopwatch`：**0 error(s), 0 warn(s)**。
+  - `webapp-kit/tools/stability-smoke.mjs simple-stopwatch`：**5/5 gates 通過**。
+- **已知限制與實機待測**：iPhone／iPad Safari 與 Android Chrome 實機未測；`webApps` 公開清單同步交由協調佇列統一處理。
+
 ## v015 · R2 規範升級、UI 打磨、CI 與封存 v014（2026-12-25）
 
 - 基準：`origin/main` `14bd429`（v014）。已於 `history/v014.html` 與 `history/index.json` 封存 v014，編版 `version.js` → `v015` 並重建 `offline.html`。

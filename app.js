@@ -30,7 +30,8 @@ function transition(watch, action, now) {
   if (action === 'reset' && watch.since === null) return restore(null);
   if (elapsed === LIMIT) return watch.since === null ? watch : { elapsed, since: null };
   if (action !== 'toggle') return watch;
-  return { elapsed, since: watch.since === null ? now : null };
+  if (watch.since === null) return { elapsed, since: now };
+  return elapsed < 1000 ? restore(null) : { elapsed, since: null };
 }
 
 function formatTime(ms) {
@@ -265,6 +266,8 @@ if (typeof document !== 'undefined') {
     }
     const t = messages[document.documentElement.lang];
     const running = watch.since !== null;
+    display.classList.toggle('running', running);
+    display.classList.toggle('paused', !running && watch.elapsed > 0 && watch.elapsed < LIMIT);
     toggle.classList.toggle('running', running);
     toggle.disabled = watch.elapsed === LIMIT;
     reset.disabled = running || watch.elapsed === 0;
@@ -309,16 +312,30 @@ if (typeof document !== 'undefined') {
   toggle.onclick = () => operate('toggle');
   reset.onclick = () => operate('reset');
   window.addEventListener('keydown', event => {
+    const tag = event.target?.tagName || '';
+    const inFormField = /^(INPUT|TEXTAREA|SELECT)$/.test(tag);
     if (event.repeat && (event.key === 'Enter' || event.key === ' ') &&
         (event.target === toggle || event.target === reset)) {
       event.preventDefault();
       return;
     }
-    if (!event.defaultPrevented && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey &&
-        event.key === '?' && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || '')) {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || inFormField) return;
+    if (!event.repeat && event.key === '?') {
       event.preventDefault();
       if (dialog.open) dialog.close();
       else openHelp();
+      return;
+    }
+    if (dialog.open) return;
+    if (event.code === 'Space' || event.key === ' ') {
+      event.preventDefault();
+      if (!event.repeat) operate('toggle');
+      return;
+    }
+    if (!event.repeat && (event.code === 'KeyR' || event.key.toLowerCase() === 'r') &&
+        watch.since === null && watch.elapsed > 0) {
+      event.preventDefault();
+      operate('reset');
     }
   });
   window.addEventListener('resize', render);

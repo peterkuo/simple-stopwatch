@@ -64,7 +64,7 @@
             <path transform="translate(210 11)"/>
             <path transform="translate(295 11)"/>
           </g>
-          <g fill="currentColor">
+          <g class="colon" fill="currentColor">
             <circle cx="181" cy="36" r="7.5"/>
             <circle cx="181" cy="82" r="7.5"/>
           </g>
@@ -108,21 +108,6 @@
     <p data-text="usage"></p>
     <p data-text="clock"></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="simple-stopwatch.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
     <h3>iPhone / iPad</h3>
     <p data-text="installApple"></p>
     <h3>Android</h3>
@@ -138,9 +123,29 @@
       <p data-text="storyToday"></p>
       <p><strong data-text="storyClosing"></strong></p>
     </section>
+    <!-- web:advanced -->
+    <details id="advanced">
+      <summary data-text="advanced">Advanced &amp; offline backup</summary>
+      <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+      <p data-text="browserUpdates"></p>
+      <span id="updateStatus" role="status"></span>
+      <a id="offline" href="./offline.html" download="simple-stopwatch.html">
+        <span data-text="download">Download offline HTML</span> <small class="shortcut-hint" dir="ltr">Ctrl+S · ⌘S</small>
+      </a>
+      <p data-text="downloadHelp"></p>
+      <details id="versions">
+        <summary data-text="pastTitle">Version history</summary>
+        <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+        <p data-text="pastHint"></p>
+        <p id="versionNotice" role="status" hidden></p>
+        <ul id="pastVersions"></ul>
+        <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+      </details>
+    </details>
+    <!-- /web:advanced -->
     <footer>
       <p data-text="author"></p>
-      <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      <a href="./LICENSE" target="_blank" rel="noopener noreferrer" dir="ltr">© 2026 TaiOne · MIT License</a>
       <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
     </footer>
   </dialog>

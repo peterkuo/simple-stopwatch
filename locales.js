@@ -955,3 +955,24 @@ for (const [code, labels] of Object.entries({
   "vi": { "errorNotice": "Đã xảy ra lỗi. Bạn có thể tải lại hoặc đặt lại dữ liệu đã lưu.", "errorReload": "Tải lại", "errorReset": "Đặt lại & tải lại" },
   "th": { "errorNotice": "เกิดข้อผิดพลาด คุณสามารถโหลดใหม่หรือรีเซ็ตข้อมูลที่บันทึกไว้ได้", "errorReload": "โหลดใหม่", "errorReset": "รีเซ็ตและโหลดใหม่" }
 })) Object.assign(messages[code], labels);
+
+for (const [code, labels] of Object.entries({
+  "en": { "advanced": "Advanced & offline backup" },
+  "zh-TW": { "advanced": "進階與離線保存" },
+  "zh-CN": { "advanced": "高级与离线保存" },
+  "ja": { "advanced": "詳細・オフライン保存" },
+  "ko": { "advanced": "고급 및 오프라인 저장" },
+  "es": { "advanced": "Opciones avanzadas y copia sin conexión" },
+  "pt": { "advanced": "Avançado e cópia offline" },
+  "fr": { "advanced": "Avancé et sauvegarde hors ligne" },
+  "de": { "advanced": "Erweitert & Offline-Kopie" },
+  "it": { "advanced": "Avanzate e copia offline" },
+  "ru": { "advanced": "Дополнительно и офлайн-копия" },
+  "tr": { "advanced": "Gelişmiş ve çevrimdışı yedek" },
+  "ar": { "advanced": "خيارات متقدمة والنسخ دون اتصال" },
+  "hi": { "advanced": "उन्नत और ऑफ़लाइन बैकअप" },
+  "bn": { "advanced": "উন্নত ও অফলাইন ব্যাকআপ" },
+  "id": { "advanced": "Lanjutan & cadangan luring" },
+  "vi": { "advanced": "Nâng cao & bản lưu ngoại tuyến" },
+  "th": { "advanced": "ขั้นสูงและสำรองข้อมูลออฟไลน์" }
+})) Object.assign(messages[code], labels);
