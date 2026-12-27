@@ -22,6 +22,7 @@
   :root { --clear-top: calc(env(safe-area-inset-top, 0px) + clamp(12px, 3.5svh, 32px)) }
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 :root {
   color-scheme: dark;
   font: 100%/1.5 system-ui, sans-serif;
@@ -502,7 +503,7 @@ SOFTWARE.</pre></details>
     </div>
   </aside>
 <script>
-const RELEASE = 'v016';
+const RELEASE = 'v017';
 </script>
 <script>
 'use strict';
@@ -1587,7 +1588,7 @@ function setRichText(node, text) {
 let watch;
 if (typeof document !== 'undefined') {
   const el = id => document.getElementById(id);
-  const storageKey = 'webSimpleStopwatch.language';
+  const storageKey = 'simple-stopwatch.language';
   const language = el('language');
   const dialog = document.querySelector('dialog');
   const shareStatus = el('shareStatus');
@@ -1755,7 +1756,7 @@ if (typeof document !== 'undefined') {
   let numerals;
   const reset = el('reset');
   const toggle = el('toggle');
-  const key = 'webSimpleStopwatch.time.v1' + (location.protocol === 'file:' ? location.pathname : '');
+  const key = 'simple-stopwatch.time.v1' + (location.protocol === 'file:' ? location.pathname : '');
   watch = restore(null);
   try { watch = restore(localStorage.getItem(key)); } catch {}
   let timer;

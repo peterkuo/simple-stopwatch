@@ -1,5 +1,9 @@
 # webSimpleStopwatch 接手紀錄
 
+## v017 · Wave 3 `R114` 儲存鍵遷移與基準 Lint 修繕（2026-12-27）
+
+- 基準：`v016`。`app.js` 由舊 `webSimpleStopwatch.*` 遷至 `simple-stopwatch.language`、`simple-stopwatch.time.v1`（保留資料夾／Repo／Pages 網址不搬站）；`tools/history.mjs` 未來封存下載檔名與前綴改為 `simple-stopwatch-vXXX.html` 與 `archive:simple-stopwatch:<ver>:`（既有 `history/*.html` 唯讀不動，`tools/history.test.mjs` 相容舊／新前綴）；`style.css` 新增 `[hidden] { display: none !important; }`；`version.js` 升為 `v017` 並重建 `offline.html`。
+
 ## v016 · 依 REVIEW.md 完成 Top 3 與關鍵 Bug 修繕（2026-12-26）
 
 - 基準：`v015`。編版 `version.js` → `v016` 並以 `node tools/offline.mjs` 重建 `offline.html`（主畫面 `<main>` 雙鍵與憲法結構零變動）。

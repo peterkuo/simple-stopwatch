@@ -6,6 +6,7 @@
   :root { --clear-top: calc(env(safe-area-inset-top, 0px) + clamp(12px, 3.5svh, 32px)) }
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 :root {
   color-scheme: dark;
   font: 100%/1.5 system-ui, sans-serif;

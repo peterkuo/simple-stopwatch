@@ -65,7 +65,7 @@ function setRichText(node, text) {
 let watch;
 if (typeof document !== 'undefined') {
   const el = id => document.getElementById(id);
-  const storageKey = 'webSimpleStopwatch.language';
+  const storageKey = 'simple-stopwatch.language';
   const language = el('language');
   const dialog = document.querySelector('dialog');
   const shareStatus = el('shareStatus');
@@ -233,7 +233,7 @@ if (typeof document !== 'undefined') {
   let numerals;
   const reset = el('reset');
   const toggle = el('toggle');
-  const key = 'webSimpleStopwatch.time.v1' + (location.protocol === 'file:' ? location.pathname : '');
+  const key = 'simple-stopwatch.time.v1' + (location.protocol === 'file:' ? location.pathname : '');
   watch = restore(null);
   try { watch = restore(localStorage.getItem(key)); } catch {}
   let timer;
