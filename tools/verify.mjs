@@ -430,3 +430,5 @@ test('v016 REVIEW fixes: Help hierarchy, LICENSE new-tab, colon state and Space/
   assert.match(app, /event\.code\s*===\s*'Space'/);
   assert.match(app, /event\.code\s*===\s*'KeyR'/);
 });
+
+import '../tests/constitution.test.mjs';

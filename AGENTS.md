@@ -11,3 +11,6 @@
 - 黑底、高對比、大字、固定兩位分與兩位秒，數字下方不放刻度。直橫向都盡量放大讀數，維持歸零在左、開始／暫停在右。橫向按鍵靠近左右下角。歸零可用時才亮紅，停用時深灰紅。開始綠、暫停黃，圖示與文字同步切換。使用者要的是易讀、低負擔、有實體按鍵感的簡單碼表。語言、安裝與下載集中在問號裡。
 - 目前設計在計時時禁用歸零，暫停後可續計或歸零，到 99:59 停住。變動時驗收背景恢復、數字進位、按鍵位置及匿名離線檔。
 - 本專案獨立於 webTimer 和 webStopwatch。已確認公開儲存庫 [peterkuo/simple-stopwatch](https://github.com/peterkuo/simple-stopwatch)，以 main 根目錄發布至 [GitHub Pages](https://peterkuo.github.io/simple-stopwatch/)。不得沿用其他 App 的發布目的地或追蹤設定。
+
+
+維護「雙鍵碼錶」前、送驗與交付前，先讀 [知識庫第一層](docs/KNOWLEDGE.md) 的 `keep-simple-stopwatch` 及原決議。依 [驗收索引](tools/test-profile.json) 與前版獨立封存比對。缺件、衝突或改變真人取捨時，暫停相關自動改寫及放行，保留原始證據。 執行 `node --test tests/constitution.test.mjs`。指紋異動須核對前一份獨立封存與取代授權，不得為使測試通過而重建。
