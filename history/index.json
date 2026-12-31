@@ -1,5 +1,10 @@
 [
   {
+    "version": "v017",
+    "date": "2026-12-29",
+    "commit": "e079a97e9eb1d58200fee4422471591b748897d3"
+  },
+  {
     "version": "v014",
     "date": "2026-12-25",
     "commit": "14bd42963821709070e1eb5f564cf8d04afd09fc"
