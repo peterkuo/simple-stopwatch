@@ -33,7 +33,8 @@ const messages = {
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+    "updateFailed": "Update failed. Try again when online.",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "storyTitle": "這個碼錶的小故事",
@@ -67,7 +68,8 @@ const messages = {
     "checking": "檢查中…",
     "latest": "已是最新版。",
     "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "storyTitle": "这个秒表的小故事",
@@ -101,7 +103,8 @@ const messages = {
     "checking": "检查中…",
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "storyTitle": "このストップウォッチができるまで",
@@ -135,7 +138,8 @@ const messages = {
     "checking": "確認中…",
     "latest": "最新のバージョンです。",
     "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "storyTitle": "이 스톱워치에 얽힌 이야기",
@@ -169,7 +173,8 @@ const messages = {
     "checking": "확인 중…",
     "latest": "최신 버전입니다.",
     "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "storyTitle": "La historia de este cronómetro",
@@ -203,7 +208,8 @@ const messages = {
     "checking": "Buscando…",
     "latest": "Ya tienes la última versión.",
     "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "storyTitle": "A história deste cronômetro",
@@ -237,7 +243,8 @@ const messages = {
     "checking": "Verificando…",
     "latest": "Você já tem a versão mais recente.",
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "storyTitle": "La petite histoire de ce chronomètre",
@@ -271,7 +278,8 @@ const messages = {
     "checking": "Vérification…",
     "latest": "La version est à jour.",
     "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "storyTitle": "Die Geschichte dieser Stoppuhr",
@@ -305,7 +313,8 @@ const messages = {
     "checking": "Suche läuft…",
     "latest": "Die Version ist aktuell.",
     "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "storyTitle": "La storia di questo cronometro",
@@ -339,7 +348,8 @@ const messages = {
     "checking": "Verifica in corso…",
     "latest": "Hai già la versione più recente.",
     "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "storyTitle": "История этого секундомера",
@@ -373,7 +383,8 @@ const messages = {
     "checking": "Проверка…",
     "latest": "У вас последняя версия.",
     "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "storyTitle": "Bu kronometrenin hikâyesi",
@@ -407,7 +418,8 @@ const messages = {
     "checking": "Kontrol ediliyor…",
     "latest": "Sürüm güncel.",
     "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "storyTitle": "حكاية ساعة الإيقاف هذه",
@@ -441,7 +453,8 @@ const messages = {
     "checking": "جارٍ التحقّق…",
     "latest": "لديك أحدث إصدار.",
     "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "storyTitle": "इस स्टॉपवॉच की कहानी",
@@ -475,7 +488,8 @@ const messages = {
     "checking": "जाँच जारी है…",
     "latest": "आपके पास नवीनतम संस्करण है।",
     "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "storyTitle": "এই স্টপওয়াচের গল্প",
@@ -509,7 +523,8 @@ const messages = {
     "checking": "যাচাই চলছে…",
     "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
     "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "storyTitle": "Cerita di balik stopwatch ini",
@@ -543,7 +558,8 @@ const messages = {
     "checking": "Memeriksa…",
     "latest": "Versi sudah terbaru.",
     "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "storyTitle": "Câu chuyện về chiếc đồng hồ bấm giờ này",
@@ -577,7 +593,8 @@ const messages = {
     "checking": "Đang kiểm tra…",
     "latest": "Bạn đang dùng phiên bản mới nhất.",
     "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "storyTitle": "เรื่องเล่าของนาฬิกาจับเวลาเรือนนี้",
@@ -611,7 +628,8 @@ const messages = {
     "checking": "กำลังตรวจสอบ…",
     "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
     "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 
@@ -644,7 +662,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "Show all versions",
     "pastLoading": "Loading…",
     "pastEmpty": "No earlier versions available.",
-    "pastUnavailable": "Connect to the internet and reopen version history to retry."
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "pastTitle": "歷史版本",
@@ -655,7 +674,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "顯示全部版本",
     "pastLoading": "載入中…",
     "pastEmpty": "目前沒有可用的舊版。",
-    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。"
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "pastTitle": "历史版本",
@@ -666,7 +686,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "显示全部版本",
     "pastLoading": "正在加载…",
     "pastEmpty": "暂无可用的旧版。",
-    "pastUnavailable": "加载失败。请联网后重新展开历史版本。"
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "pastTitle": "バージョン履歴",
@@ -677,7 +698,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "すべてのバージョンを表示",
     "pastLoading": "読み込み中…",
     "pastEmpty": "利用できる旧版はありません。",
-    "pastUnavailable": "接続を確認して履歴を開き直してください。"
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "pastTitle": "버전 기록",
@@ -688,7 +710,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "모든 버전 표시",
     "pastLoading": "불러오는 중…",
     "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
-    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요."
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "pastTitle": "Historial de versiones",
@@ -699,7 +722,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "Ver todas las versiones",
     "pastLoading": "Cargando…",
     "pastEmpty": "No hay versiones anteriores disponibles.",
-    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial."
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "pastTitle": "Histórico de versões",
@@ -710,7 +734,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "Ver todas as versões",
     "pastLoading": "Carregando…",
     "pastEmpty": "Não há versões anteriores disponíveis.",
-    "pastUnavailable": "Confira a conexão e abra o histórico novamente."
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "pastTitle": "Historique des versions",
@@ -721,7 +746,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "Voir toutes les versions",
     "pastLoading": "Chargement…",
     "pastEmpty": "Aucune version antérieure disponible.",
-    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique."
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "pastTitle": "Versionsverlauf",
@@ -732,7 +758,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "Alle Versionen anzeigen",
     "pastLoading": "Wird geladen…",
     "pastEmpty": "Keine älteren Versionen verfügbar.",
-    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut."
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "pastTitle": "Cronologia versioni",
@@ -743,7 +770,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "Mostra tutte le versioni",
     "pastLoading": "Caricamento…",
     "pastEmpty": "Nessuna versione precedente disponibile.",
-    "pastUnavailable": "Controlla la connessione e riapri la cronologia."
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "pastTitle": "История версий",
@@ -754,7 +782,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "Все версии",
     "pastLoading": "Загрузка…",
     "pastEmpty": "Нет доступных предыдущих версий.",
-    "pastUnavailable": "Проверьте подключение и снова откройте историю версий."
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "pastTitle": "Sürüm geçmişi",
@@ -765,7 +794,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "Tüm sürümleri göster",
     "pastLoading": "Yükleniyor…",
     "pastEmpty": "Önceki sürüm yok.",
-    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın."
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "pastTitle": "سجل الإصدارات",
@@ -776,7 +806,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "عرض كل الإصدارات",
     "pastLoading": "جارٍ التحميل…",
     "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
-    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا."
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "pastTitle": "संस्करण इतिहास",
@@ -787,7 +818,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "सभी संस्करण दिखाएँ",
     "pastLoading": "लोड हो रहा है…",
     "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
-    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।"
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "pastTitle": "সংস্করণের ইতিহাস",
@@ -798,7 +830,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "সব সংস্করণ দেখুন",
     "pastLoading": "লোড হচ্ছে…",
     "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
-    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।"
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "pastTitle": "Riwayat versi",
@@ -809,7 +842,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "Tampilkan semua versi",
     "pastLoading": "Memuat…",
     "pastEmpty": "Belum ada versi sebelumnya.",
-    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi."
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "pastTitle": "Lịch sử phiên bản",
@@ -820,7 +854,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "Hiện tất cả phiên bản",
     "pastLoading": "Đang tải…",
     "pastEmpty": "Chưa có phiên bản cũ.",
-    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản."
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "pastTitle": "ประวัติเวอร์ชัน",
@@ -831,7 +866,8 @@ for (const [code, labels] of Object.entries({
     "pastAll": "แสดงทุกเวอร์ชัน",
     "pastLoading": "กำลังโหลด…",
     "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
-    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 })) Object.assign(messages[code],labels);
 
@@ -886,7 +922,8 @@ for (const [code, labels] of Object.entries({
     "installAndroid": "In Chrome, open the **⋮** menu and choose **Install** or **Add to Home screen**. Follow the prompts.",
     "browserUpdates": "Your browser **checks for updates** when you open this page.",
     "downloadHelp": "Save the current version as an **offline HTML file**. This does not update the installed app. Download again for a newer version.",
-    "fixedVersion": "The HTML file **never updates itself**, even online. Download it again for a newer version."
+    "fixedVersion": "The HTML file **never updates itself**, even online. Download it again for a newer version.",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "usage": "左邊是分鐘，右邊是秒。**暫停後**，按「**開始**」接著計時，或按「**歸零**」清除。到 **99:59** 自動停止。",
@@ -895,7 +932,8 @@ for (const [code, labels] of Object.entries({
     "installAndroid": "在 Chrome 點「**⋮**」，選擇「**安裝**」或「**加到主畫面**」，再依畫面提示操作。",
     "browserUpdates": "連網開啟或重新載入時，瀏覽器會**自動檢查並套用新版**。",
     "downloadHelp": "另存目前版本為**離線 HTML**。下載**不會更新主畫面版**。要用新版，請更新後再下載。",
-    "fixedVersion": "離線 HTML **即使連網也不會自動更新**。想用新版時，請重新下載。"
+    "fixedVersion": "離線 HTML **即使連網也不會自動更新**。想用新版時，請重新下載。",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "usage": "左边是分钟，右边是秒。**暂停后**，按“**开始**”继续计时，或按“**归零**”清除。到 **99:59** 自动停止。",
@@ -904,7 +942,8 @@ for (const [code, labels] of Object.entries({
     "installAndroid": "在 Chrome 中点按“**⋮**”，选择“**安装**”或“**添加到主屏幕**”，再按提示操作。",
     "browserUpdates": "浏览器每次打开时**自动检查并更新**。",
     "downloadHelp": "将当前版本另存为**离线 HTML**。下载**不会更新已安装的应用**。更新后请重新下载。",
-    "fixedVersion": "离线 HTML **即使联网也不会自动更新**。想用新版时，请重新下载。"
+    "fixedVersion": "离线 HTML **即使联网也不会自动更新**。想用新版时，请重新下载。",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "usage": "分と秒を表示します。**一時停止**してから**リセット**するか、**開始**を押して続けます。**99:59** で止まります。",
@@ -913,7 +952,8 @@ for (const [code, labels] of Object.entries({
     "installAndroid": "Chrome で「**⋮**」をタップし、「**インストール**」または「**ホーム画面に追加**」を選んで画面の指示に従います。",
     "browserUpdates": "ブラウザでは開くたびに**自動で更新を確認**します。",
     "downloadHelp": "現在の版を**オフライン用 HTML** として保存します。**インストール版は更新されません**。更新後に再度ダウンロードしてください。",
-    "fixedVersion": "HTML ファイルは**オンラインでも自動更新されません**。新版を使うには再度ダウンロードしてください。"
+    "fixedVersion": "HTML ファイルは**オンラインでも自動更新されません**。新版を使うには再度ダウンロードしてください。",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "usage": "분과 초를 표시합니다. **일시 정지**한 뒤 **시작**을 눌러 계속하거나 **초기화**하세요. **99:59**에 멈춥니다.",
@@ -922,7 +962,8 @@ for (const [code, labels] of Object.entries({
     "installAndroid": "Chrome에서 **⋮** 메뉴를 열고 **설치** 또는 **홈 화면에 추가**를 선택한 다음 화면 안내를 따르세요.",
     "browserUpdates": "브라우저에서는 열 때마다 **자동으로 업데이트를 확인**합니다.",
     "downloadHelp": "현재 버전을 **오프라인 HTML**로 저장합니다. **설치된 앱은 업데이트되지 않습니다.** 업데이트 후 다시 다운로드하세요.",
-    "fixedVersion": "HTML 파일은 인터넷에 연결해도 **자동으로 업데이트되지 않습니다.** 새 버전을 쓰려면 다시 다운로드하세요."
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 **자동으로 업데이트되지 않습니다.** 새 버전을 쓰려면 다시 다운로드하세요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   }
 })) Object.assign(messages[code],labels);
 
